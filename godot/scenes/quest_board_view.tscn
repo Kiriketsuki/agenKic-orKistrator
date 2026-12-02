@@ -1,5 +1,8 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=8 format=3]
 
+[ext_resource type="Texture2D" path="res://assets/ui/icons/add.png" id="icon_add"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/link.png" id="icon_link"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/forward.png" id="icon_forward"]
 [ext_resource type="Script" path="res://scripts/panels/quest_board_view.gd" id="1"]
 [ext_resource type="Shader" path="res://shaders/parchment.gdshader" id="2"]
 [ext_resource type="Script" path="res://scripts/ui/wax_seal.gd" id="3"]
@@ -157,7 +160,8 @@ theme_override_constants/separation = 8
 
 [node name="AddTaskButton" type="Button" parent="Margin/Scroll/Root/ChainForm"]
 layout_mode = 2
-text = "+ Add Task"
+icon = ExtResource("icon_add")
+text = "Add Task"
 
 [node name="EdgeLabel" type="Label" parent="Margin/Scroll/Root/ChainForm"]
 layout_mode = 2
@@ -172,10 +176,11 @@ theme_override_constants/separation = 12
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="EdgeArrow" type="Label" parent="Margin/Scroll/Root/ChainForm/EdgeRow"]
+[node name="EdgeArrow" type="TextureRect" parent="Margin/Scroll/Root/ChainForm/EdgeRow"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.28, 0.18, 0.08, 1)
-text = "→"
+self_modulate = Color(0.28, 0.18, 0.08, 1)
+texture = ExtResource("icon_forward")
+stretch_mode = 5
 
 [node name="EdgeToOption" type="OptionButton" parent="Margin/Scroll/Root/ChainForm/EdgeRow"]
 layout_mode = 2
@@ -183,6 +188,7 @@ size_flags_horizontal = 3
 
 [node name="LinkButton" type="Button" parent="Margin/Scroll/Root/ChainForm/EdgeRow"]
 layout_mode = 2
+icon = ExtResource("icon_link")
 text = "Link"
 
 [node name="EdgeList" type="VBoxContainer" parent="Margin/Scroll/Root/ChainForm"]

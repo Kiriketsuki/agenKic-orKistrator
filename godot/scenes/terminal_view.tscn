@@ -1,5 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
+[ext_resource type="Texture2D" path="res://assets/ui/icons/scroll.png" id="icon_scroll"]
 [ext_resource type="Script" path="res://scripts/panels/terminal_view.gd" id="1"]
 
 [node name="TerminalView" type="Control"]
@@ -64,6 +65,7 @@ text = "Idle"
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 0
+icon = ExtResource("icon_scroll")
 text = "Enchant"
 tooltip_text = "Return to the spell scroll"
 

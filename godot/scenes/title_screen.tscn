@@ -271,13 +271,12 @@ theme_override_constants/separation = 16
 alignment = 2
 mouse_filter = 2
 
-[node name="RuneIcon" type="ColorRect" parent="Rune"]
+[node name="RuneIcon" type="TextureRect" parent="Rune"]
 unique_name_in_owner = true
 layout_mode = 2
 custom_minimum_size = Vector2(28, 28)
 size_flags_vertical = 4
-color = Color(0.4, 0.4, 0.42, 1.0)
-rotation = 0.785398
+stretch_mode = 5
 mouse_filter = 2
 
 [node name="RuneLabel" type="Label" parent="Rune"]

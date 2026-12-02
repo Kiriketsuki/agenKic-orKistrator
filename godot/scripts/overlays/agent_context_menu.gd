@@ -86,9 +86,9 @@ func _ready() -> void:
 
 func _build_items() -> void:
 	clear()
-	add_item("View details", ITEM_VIEW_DETAILS)
-	add_item("Open terminal", ITEM_OPEN_TERMINAL)
-	add_item("Open scroll", ITEM_OPEN_SCROLL)
+	add_icon_item(TowerIcons.texture("details"), "View details", ITEM_VIEW_DETAILS)
+	add_icon_item(TowerIcons.texture("terminal"), "Open terminal", ITEM_OPEN_TERMINAL)
+	add_icon_item(TowerIcons.texture("scroll"), "Open scroll", ITEM_OPEN_SCROLL)
 	add_separator()
 
 	# add_submenu_item (rather than the 4.3+ add_submenu_node_item, unavailable
@@ -105,17 +105,17 @@ func _build_items() -> void:
 	else:
 		_reassign_submenu.clear()
 	for i: int in range(REASSIGN_PROVIDERS.size()):
-		_reassign_submenu.add_item(REASSIGN_PROVIDERS[i].capitalize(), REASSIGN_ID_BASE + i)
+		_reassign_submenu.add_icon_item(TowerIcons.texture(REASSIGN_PROVIDERS[i]), REASSIGN_PROVIDERS[i].capitalize(), REASSIGN_ID_BASE + i)
 	if not _reassign_submenu.id_pressed.is_connected(_on_reassign_id_pressed):
 		_reassign_submenu.id_pressed.connect(_on_reassign_id_pressed)
 	_apply_submenu_theme(_reassign_submenu)
 	add_submenu_item("Reassign task", _reassign_submenu.name, ITEM_REASSIGN)
 
-	add_item("Cancel task", ITEM_CANCEL)
+	add_icon_item(TowerIcons.texture("close"), "Cancel task", ITEM_CANCEL)
 	add_separator()
-	add_item("Copy output", ITEM_COPY_OUTPUT)
+	add_icon_item(TowerIcons.texture("copy"), "Copy output", ITEM_COPY_OUTPUT)
 	add_separator()
-	add_item("Banish", ITEM_BANISH)
+	add_icon_item(TowerIcons.texture("banish"), "Banish", ITEM_BANISH)
 
 
 func _apply_theme() -> void:
@@ -330,6 +330,7 @@ func _toast_message(text: String, color: Color) -> void:
 	if _toast == null:
 		return
 	_toast.text = text
+	TowerIcons.mark(_toast, "notice", color)
 	_toast.add_theme_color_override("font_color", color)
 	_toast.modulate.a = 1.0
 	_toast.visible = true

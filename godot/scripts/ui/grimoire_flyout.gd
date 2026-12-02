@@ -61,6 +61,7 @@ func _ready() -> void:
 
 	_config_button = Button.new()
 	_config_button.text = "sigil config..."
+	_config_button.icon = TowerIcons.texture("settings")
 	_config_button.pressed.connect(open_config_page)
 	_content_box.add_child(_config_button)
 
@@ -90,9 +91,11 @@ func _build_sigil_button(provider: Dictionary) -> Button:
 	var kind: String = provider["kind"]
 	var button := Button.new()
 	button.text = String(provider["display"])
+	button.icon = TowerIcons.texture(kind)
 	button.custom_minimum_size = Vector2(144.0, 96.0)
 	var accent: Color = Color(String(provider["accent"]))
 	button.add_theme_color_override("font_color", accent)
+	button.add_theme_color_override("icon_normal_color", accent)
 	button.gui_input.connect(func(event: InputEvent) -> void: _on_sigil_input(kind, event))
 	return button
 
