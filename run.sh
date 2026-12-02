@@ -93,6 +93,14 @@ log "bridge ready on $BRIDGE_HOST"
 
 # --- Start GUI --------------------------------------------------------------
 
+# The title screen reads ORKI_VERSION. kTemplate keeps no VERSION file, so the
+# latest calver release tag is the version. A tag that does not match the
+# scheme, such as the old v26.03.1.0, is skipped. With no tag the label shows "dev".
+ORKI_VERSION="$(git -C "$REPO_ROOT" tag --list 'v[0-9][0-9].*' --sort=-v:refname 2>/dev/null \
+    | grep -E '^v[0-9]{2}\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)[a-z]*$' \
+    | head -n 1 || true)"
+export ORKI_VERSION
+
 log "starting Godot GUI"
 "$GODOT" --path "$REPO_ROOT/godot" &
 GODOT_PID=$!

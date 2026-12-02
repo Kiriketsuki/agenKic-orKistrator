@@ -232,15 +232,13 @@ Honest gap list, roughly in priority order:
   `gracefulShutdown`.
 - Put the `testenv` suite (`internal/...` + `e2e/...`) into a Makefile target and CI.
 - Put the Godot headless test scripts under `godot/tests/` into CI.
-- Correct the versioning section in [.github/CI-CD-Guide.md](.github/CI-CD-Guide.md) and the
-  README — both still describe a stale `YY.MM.Major.Minor` scheme.
 - Fix the README's spec links: the four headline specs live under `specs/`, not repo root.
 
 ## Git workflow
 
 All work is issue-driven. **Never push directly to `main`.**
 
-1. Create an issue and label it. `issue-branch-handler.yml` auto-creates a branch and a
+1. Create an issue and label it. Then add the `start` label. `issue-branch-handler.yml` makes a branch and a
    draft PR. Label priority when several are present: `epic` > `feature` > `task` > `bug` > `hotfix`.
 2. Sub-issues branch from their parent's branch.
 3. All PRs are squash-merged.
@@ -253,20 +251,11 @@ All work is issue-driven. **Never push directly to `main`.**
 | `bug` | `bug/{n}-kebab-title` | `fix:` |
 | `hotfix` | `hotfix/{n}-kebab-title` | `hotfix:` |
 
-### Versioning — `YY.Major.Minor.Patch[Suffix]`
+### Versioning
 
-Validated against `^([0-9]{2})\.([0-9]+)\.([0-9]+)\.([0-9]+)([a-zA-Z]*)$`. Current `VERSION`
-is `26.4.0.0`.
-
-| Merged branch | Effect |
-|---------------|--------|
-| `epic/*` | Major +1, Minor -> 0, Patch -> 0, suffix cleared |
-| `feature/*` | Minor +1, Patch -> 0, suffix cleared |
-| `task/*`, `bug/*` | Patch +1, suffix cleared |
-| `hotfix/*` | Append/increment suffix letter (a, b … z, aa …) |
-
-Bumps fire only on **merged** PRs targeting `main` or `epic/**`. Year rollover is automatic:
-if the stored `YY` differs from the current year, the version resets to `YY.0.0.0`.
+Format `YY.Major.Minor.Patch[Suffix]`. No file holds the version. A person pushes the calver
+tag `v<version>`. Run `npx --yes github:Kiriketsuki/kTemplate#v0.1.1 release --dry-run` to see
+the next tag. `run.sh` exports `ORKI_VERSION` from the latest tag for the Godot title screen.
 
 ### Reference documents
 

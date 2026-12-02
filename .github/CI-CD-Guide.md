@@ -1,111 +1,29 @@
-# CI/CD Guide — kTemplate
+# CI/CD Guide
 
-## Overview
-
-Calendar-based versioning (`YY.MM.Major.Minor`) with automated version bumping, issue-to-branch automation, and GitHub release management.
+This repo uses the kTemplate `v0.1.1` workflows. The full guide is
+[CI-CD-Guide.md in kTemplate](https://github.com/Kiriketsuki/kTemplate/blob/v0.1.1/.github/CI-CD-Guide.md).
 
 ## Workflows
 
 | Workflow | Trigger | Purpose |
-|----------|---------|---------|
-| `version-validation.yml` | PR to `main` or `release` | Validate `VERSION` file format and uniqueness vs latest tag |
-| `version-bump.yml` | PR merged to `main` / direct push with `hotfix:` | Auto-increment version in `VERSION` file |
-| `manual-version-bump.yml` | `workflow_dispatch` | Monthly calendar rollover |
-| `release.yml` | PR merged to `release` / push to `release` | Sync VERSION from main, create Git tag + GitHub Release |
-| `issue-branch-handler.yml` | Issue labeled `task`, `feature`, or `bug` | Create branch + draft PR + sub-issue parent tracking |
+|:---------|:--------|:--------|
+| `ci.yml` | PR | Checks the PR title, the branch name and the workflows with `actionlint` |
+| `ci-go.yml` | Push to `main`, `epic/**`, `feature/**`. PR to `main`, `epic/**` | Builds and tests the Go code against a Redis service |
+| `ste-lint.yml` | PR | Lints the PR text and the changed Markdown with kilint |
+| `issue-branch-handler.yml` | An issue gets the `start` label | Makes the issue branch and a draft PR |
+| `release.yml` | A person pushes a calver tag | Makes the GitHub Release |
 
-## VERSION File
+## Versions
 
-Located at the repository root. Single source of truth for the version.
-
-```text
-26.03.0.0
-```
-
-**Format**: `YY.MM.Major.Minor[suffix]`
-- YY = two-digit year
-- MM = two-digit month (01–12)
-- Major = feature/task counter (accumulates through the year)
-- Minor = bug fix counter (resets to 0 when Major increments)
-- suffix = hotfix letters (a, b, … z, A …) — rare
-
-## Branch Strategy
-
-```
-main          ← protected
-release       ← production releases
-task/{n}-...  ← large work units (branch from main)
-feature/{n}-… ← features (branch from task or main)
-bug/{n}-…     ← bug fixes (branch from feature, task, or main)
-```
-
-Sub-issues automatically branch from their parent issue's branch via `issue-branch-handler.yml`.
-
-## Version Bumping Rules
-
-| Branch type merged → main | Bump |
-|---------------------------|------|
-| `task/*` or `feature/*` | Major +1, Minor → 0 |
-| `bug/*` or `hotfix/*` | Minor +1 |
-| Direct push with `hotfix:` in message | Suffix (a, b, … z, A …) |
-
-## Issue Hierarchy
-
-```
-Task (task label)
-└── Feature (feature label, sub-issue of Task)
-    └── Bug (bug label, sub-issue of Feature or Task)
-```
-
-- Create a Task → branch `task/{n}-...` auto-created from `main`, draft PR opened
-- Add Feature as sub-issue of Task → branch `feature/{n}-...` auto-created from `task/*`
-- Add Bug as sub-issue of Feature → branch `bug/{n}-...` auto-created from `feature/*`
-
-## Monthly Version Rollover
-
-Run **Manual Monthly Version Bump** from Actions → workflow_dispatch:
-- New month (same year): preserves Major, resets Minor
-- New year: resets to `YY.01.0.0`
-
-## Release Process
-
-1. Create PR from `main` → `release` (use **Rebase**)
-2. `version-validation.yml` checks format and uniqueness vs latest tag
-3. After merge, `release.yml` creates tag `v{VERSION}` and a GitHub Release
-
-## Setting Up the Release Branch
+The version is a calver tag, `v<YY>.<Major>.<Minor>.<Patch>`. No file holds it, and no merge
+bumps it. To release, run this command and push the tag that it prints:
 
 ```bash
-git checkout main
-git pull origin main
-git checkout -b release
-git push origin release
+npx --yes github:Kiriketsuki/kTemplate#v0.1.1 release --dry-run
 ```
 
-## Branch Protection (configure via GitHub settings)
+## Branches
 
-### main
-- Require PR before merging (1 approval)
-- Dismiss stale reviews
-- Required status checks: `validate-version`
-- Require linear history
-- No force pushes, no deletions
-
-### release
-- Require PR before merging (1 approval)
-- Required status checks: `validate-version`
-- Require linear history
-- No force pushes, no deletions
-
-## Labels to Create
-
-Create these labels in the repo for the workflows to trigger correctly:
-
-| Label | Color | Purpose |
-|-------|-------|---------|
-| `task` | `#0075ca` | Top-level work unit |
-| `feature` | `#a2eeef` | Feature within a task |
-| `bug` | `#d73a4a` | Bug fix |
-| `implementation` | `#e4e669` | Auto-added to task PRs |
-| `addition` | `#0e8a16` | Auto-added to feature PRs |
-| `fix` | `#ee0701` | Auto-added to bug PRs |
+1. Create an issue with a type label: `epic`, `feature`, `task`, `bug` or `hotfix`.
+2. Add the `start` label. The handler makes the branch and a draft PR.
+3. Squash-merge the PR into its parent branch.

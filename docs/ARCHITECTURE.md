@@ -1,6 +1,6 @@
 # OrKi Architecture
 
-How the system is actually assembled as of `VERSION` **26.4.0.0** (`VERSION:1`).
+How the system is actually assembled as of calver release **26.4.0.2**.
 
 This document describes what is built and running. Every load-bearing claim carries a
 `file:line` citation. Things that exist only in a spec, or exist as code but are not wired
@@ -379,7 +379,7 @@ from a `Ping` on whatever store was injected (`internal/health/aggregator.go:19-
 
 **Where Redis is genuinely required today:** `make test-integration`, which runs the
 `integration`-tagged tests with a live `REDIS_URL` (`Makefile:22-23`), and CI, which starts
-a `redis:7-alpine` service for exactly that step (`.github/workflows/ci.yml:13-22`,
+a `redis:7-alpine` service for exactly that step (`.github/workflows/ci-go.yml:13-22`,
 `50-53`). `setup.sh` starts the same container via `docker-compose.yml`
 (`setup.sh:110-115`, `docker-compose.yml:3-13`). The orchestrator binary itself never
 connects to it.
@@ -558,7 +558,7 @@ both live in `$HOME/go/bin`.
 `cmd/` holds four binaries: `orchestrator` (the supervisor), `demoworker`, and two asset dev
 tools, `spritegen` and `assetslice`.
 
-CI (`.github/workflows/ci.yml`) runs on push to `main`, `epic/**`, `feature/**` and on PRs
+CI (`.github/workflows/ci-go.yml`) runs on push to `main`, `epic/**`, `feature/**` and on PRs
 to `main`, `epic/**` (`:3-7`). Steps: install protoc 27.x and the Go plugins,
 `make generate`, `go vet ./...`, `make test`, then `make test-integration` with
 `REDIS_URL=redis://localhost:6379` against a `redis:7-alpine` service (`:31-53`). The Go
@@ -566,27 +566,14 @@ version comes from `go.mod` (`:27-29`).
 
 ### Versioning
 
-`YY.Major.Minor.Patch[Suffix]`, validated against
-`^([0-9]{2})\.([0-9]+)\.([0-9]+)\.([0-9]+)([a-zA-Z]*)$`
-(`.github/workflows/version-bump.yml:69-80`, `.github/workflows/version-validation.yml:31-36`).
-Bumps fire only on merged PRs into `main` or `epic/**`:
+`YY.Major.Minor.Patch[Suffix]`. No file holds the version. A person pushes the calver tag
+`v<version>`, and the `release` workflow makes the GitHub Release. `release --dry-run` of
+kTemplate prints the next tag from the Conventional Commit types since the last tag.
 
-| Branch prefix | Effect |
-|---|---|
-| `epic/*` | Major +1, Minor and Patch reset to 0 |
-| `feature/*` | Minor +1, Patch reset to 0 |
-| `task/*`, `bug/*` | Patch +1 |
-| `hotfix/*` | Append/increment a suffix letter (a…z, aa…) |
-
-— `version-bump.yml:88-131`. Year rollover is automatic: a `YY` that no longer matches
-`date +%y` resets the version to `<YY>.0.0.0` (`version-bump.yml:82-87`).
-
-`issue-branch-handler.yml` auto-creates a branch and a draft PR when an issue is labelled.
+`issue-branch-handler.yml` makes a branch and a draft PR when an issue gets the `start` label.
 Label priority is `epic` > `feature` > `task` > `bug` > `hotfix`, and PR titles get the
 prefixes `epic:` / `feat:` / `chore:` / `fix:` / `hotfix:`.
 
-> The version scheme described in `README.md` and `.github/CI-CD-Guide.md` (`YY.MM.Major.Minor`)
-> is stale. The workflow regex above is authoritative.
 
 ---
 
