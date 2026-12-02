@@ -15,10 +15,11 @@ enum Edge { LEFT, RIGHT, TOP, BOTTOM }
 
 ## Spring stiffness/damping for the release-to-edge snap. Critically damped
 ## (damping^2 ~= 4*stiffness) so the flock settles without overshoot.
-const SPRING_STIFFNESS: float = 220.0
-const SPRING_DAMPING: float = 28.0
-const SPRING_SETTLE_DISTANCE: float = 0.5
-const SPRING_SETTLE_SPEED: float = 4.0
+const Motion = preload("res://scripts/autoload/ui_motion.gd")
+const SPRING_STIFFNESS: float = Motion.SPRING_STIFFNESS
+const SPRING_DAMPING: float = Motion.SPRING_DAMPING
+const SPRING_SETTLE_DISTANCE: float = Motion.SPRING_SETTLE_DISTANCE
+const SPRING_SETTLE_SPEED: float = Motion.SPRING_SETTLE_SPEED
 
 ## Fraction of speed kept after a top/bottom bounce during a flick. 1.0
 ## keeps all speed (perfectly elastic), 0.0 stops the flock dead at the
@@ -177,10 +178,10 @@ static func momentum_settled(velocity: Vector2) -> bool:
 ## instead of stopping dead mid-air before the pull starts. The ratio
 ## (4.7 / (2 * sqrt(40)) ~= 0.37) is preserved from the 90/7 original;
 ## only the pull strength was reduced — gravity felt too strong in play.
-const GLIDE_STIFFNESS: float = 40.0
-const GLIDE_DAMPING: float = 4.7
-const GLIDE_SETTLE_DISTANCE: float = 1.0
-const GLIDE_SETTLE_SPEED: float = 8.0
+const GLIDE_STIFFNESS: float = Motion.GLIDE_STIFFNESS
+const GLIDE_DAMPING: float = Motion.GLIDE_DAMPING
+const GLIDE_SETTLE_DISTANCE: float = Motion.GLIDE_SETTLE_DISTANCE
+const GLIDE_SETTLE_SPEED: float = Motion.GLIDE_SETTLE_SPEED
 
 
 ## One always-on gravity step. Re-picks the dock edge from the current

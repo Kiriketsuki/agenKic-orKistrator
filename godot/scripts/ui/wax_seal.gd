@@ -13,12 +13,9 @@ const SEAL_COLOR_HOVER: Color = Color(0.56, 0.11, 0.11, 1.0)
 const SEAL_COLOR_PRESSED: Color = Color(0.4, 0.07, 0.07, 1.0)
 const RIM_COLOR: Color = Color(0.24, 0.03, 0.03, 1.0)
 const EMBOSS_COLOR: Color = Color(0.72, 0.28, 0.24, 0.55)
-const GLYPH_COLOR: Color = Color(0.86, 0.74, 0.42, 1.0)
-const GLYPH: String = "❦"
 
 @export var seal_size: float = 168.0
 
-var _font: Font = ThemeDB.fallback_font
 
 
 func _ready() -> void:
@@ -68,15 +65,6 @@ func _draw() -> void:
 	# stamped light source without any texture asset.
 	if not disabled:
 		draw_arc(center, radius * 0.72, PI * 1.05, PI * 1.85, 24, EMBOSS_COLOR, radius * 0.18, true)
-	# Centered monogram glyph.
-	var glyph_size: float = radius * 0.9
-	var glyph_pos: Vector2 = center + Vector2(pressed_offset, pressed_offset)
-	draw_string(
-		_font,
-		glyph_pos - Vector2(glyph_size * 0.32, -glyph_size * 0.32),
-		GLYPH,
-		HORIZONTAL_ALIGNMENT_CENTER,
-		-1.0,
-		int(glyph_size),
-		GLYPH_COLOR
-	)
+	var extent := Vector2.ONE * radius
+	var origin := center + Vector2.ONE * pressed_offset - extent / 2
+	draw_texture_rect(TowerIcons.texture("seal"), Rect2(origin, extent), false, get_theme_color("font_color", "Button"))

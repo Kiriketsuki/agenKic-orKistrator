@@ -1,5 +1,8 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=7 format=3]
 
+[ext_resource type="Texture2D" path="res://assets/ui/icons/quill.png" id="icon_quill"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/send.png" id="icon_send"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/terminal.png" id="icon_terminal"]
 [ext_resource type="Script" path="res://scripts/panels/spell_scroll_view.gd" id="1"]
 [ext_resource type="Shader" path="res://shaders/parchment.gdshader" id="2"]
 
@@ -69,6 +72,7 @@ text = "Idle"
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 0
+icon = ExtResource("icon_terminal")
 text = "Disenchant"
 tooltip_text = "Switch to raw terminal"
 
@@ -90,7 +94,7 @@ scroll_active = true
 fit_content = false
 visible_characters = 0
 
-[node name="QuillGlyph" type="Label" parent="."]
+[node name="QuillGlyph" type="TextureRect" parent="."]
 anchors_preset = 3
 anchor_left = 1.0
 anchor_top = 1.0
@@ -103,10 +107,9 @@ offset_bottom = -4.0
 grow_horizontal = 0
 grow_vertical = 0
 mouse_filter = 2
-theme_override_font_sizes/font_size = 30
-text = "🖋"
-horizontal_alignment = 1
-vertical_alignment = 1
+self_modulate = Color(0.28, 0.18, 0.08, 1)
+texture = ExtResource("icon_quill")
+stretch_mode = 5
 
 [node name="Footer" type="HBoxContainer" parent="."]
 anchors_preset = 12
@@ -128,4 +131,5 @@ placeholder_text = "type to the agent..."
 
 [node name="Send" type="Button" parent="Footer"]
 layout_mode = 2
+icon = ExtResource("icon_send")
 text = "Send"

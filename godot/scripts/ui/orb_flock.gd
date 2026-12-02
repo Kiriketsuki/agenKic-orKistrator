@@ -1,4 +1,5 @@
 extends Control
+
 ## OrbFlock — F2 (#175) HUD control replacing the flat SummonBar toolbar
 ## with three draggable, dockable orbs (Grimoire, Panels, Power). Owns the
 ## drag/flick/dock state machine and delegates all spring, momentum,
@@ -26,6 +27,8 @@ extends Control
 
 class_name OrbFlock
 
+const Motion = preload("res://scripts/autoload/ui_motion.gd")
+
 enum State { DOCKED, DRAGGING, FLYING, OPEN }
 
 ## True while a flyout is open or a drag is live. PanelManager reads this
@@ -35,9 +38,9 @@ enum State { DOCKED, DRAGGING, FLYING, OPEN }
 static var suspend_hotkeys: bool = false
 
 const ORB_DEFS: Array[Dictionary] = [
-	{"id": "grimoire", "glyph": "✦", "color": Color("#c9a227"), "tooltip": "Grimoire, summoning and sigils."},
-	{"id": "panels", "glyph": "◈", "color": Color("#6fb8a8"), "tooltip": "Panels, scrolls, quests, layouts."},
-	{"id": "power", "glyph": "⚡", "color": Color("#a4443a"), "tooltip": "Power, restart, banish, settings."},
+	{"id": "grimoire", "color": Color("#c9a227"), "tooltip": "Grimoire, summoning and sigils."},
+	{"id": "panels", "color": Color("#6fb8a8"), "tooltip": "Panels, scrolls, quests, layouts."},
+	{"id": "power", "color": Color("#a4443a"), "tooltip": "Power, restart, banish, settings."},
 ]
 
 # Doubled from the pre-2x base resolution (960x540 design reference) to
@@ -58,16 +61,12 @@ const CHASE_RATE: float = 14.0
 ## read. Doubled alongside every other screen-space UI size in this file
 ## (see ORB_RADIUS's doc-comment) from the pre-2x base of 3px.
 const DOCK_BOB_AMPLITUDE_PX: float = 6.0
-const DOCK_BOB_PERIOD_SEC: float = 2.6
 ## Per-orb phase stagger so the stack does not bob in lockstep.
 const DOCK_BOB_PHASE_STEP: float = 0.9
 
 ## Dock-to-row and row-to-dock transition timing. The open uses a back
 ## ease so orbs land with a small overshoot. The collapse is a plain
 ## cubic ease out. The flyout fades in after the row starts moving.
-const OPEN_TWEEN_S: float = 0.28
-const COLLAPSE_TWEEN_S: float = 0.22
-const FLYOUT_FADE_S: float = 0.16
 const FLYOUT_RISE_PX: float = 20.0
 
 var _orbs: Array[Orb] = []
@@ -91,6 +90,7 @@ var _drag_start_position: Vector2 = Vector2.ZERO
 var _drag_previous_position: Vector2 = Vector2.ZERO
 var _drag_previous_time: float = 0.0
 
+var _flyout_reveal: Tween
 var _active_flyout_id: String = ""
 
 ## Accumulates while DOCKED, driving the idle bob (item 4c).
@@ -122,7 +122,6 @@ func _ready() -> void:
 		var orb: Orb = Orb.new()
 		orb.name = "Orb_" + String(def["id"])
 		orb.orb_id = String(def["id"])
-		orb.glyph = String(def["glyph"])
 		orb.accent_color = def["color"]
 		orb.orb_radius = ORB_RADIUS
 		orb.tooltip_text = String(def["tooltip"])
@@ -183,6 +182,8 @@ func _process(delta: float) -> void:
 			_update_chain(delta)
 			_apply_positions()
 		State.DOCKED:
+			if Motion.reduced():
+				return
 			_bob_time += delta
 			_apply_docked_positions()
 		_:
@@ -242,7 +243,7 @@ func _apply_docked_positions() -> void:
 		return
 	for i in _orbs.size():
 		var phase: float = float(i) * DOCK_BOB_PHASE_STEP
-		var bob: float = sin((_bob_time * TAU / DOCK_BOB_PERIOD_SEC) + phase) * DOCK_BOB_AMPLITUDE_PX
+		var bob: float = sin((_bob_time * TAU / Motion.DOCK_BOB_PERIOD) + phase) * DOCK_BOB_AMPLITUDE_PX
 		_orbs[i].position = _trail_positions[i] - Vector2(ORB_RADIUS, ORB_RADIUS) + Vector2(0.0, bob)
 
 
@@ -259,7 +260,7 @@ func _snap_dock_positions(animate: bool = false) -> void:
 	var targets: Array[Vector2] = []
 	for i in _orbs.size():
 		targets.append(anchor + OrbPhysics.stack_offset(i, _edge))
-	_move_orbs_to(targets, animate, COLLAPSE_TWEEN_S, Tween.TRANS_CUBIC)
+	_move_orbs_to(targets, animate, Motion.duration(Motion.REVEAL), Motion.ARRIVE)
 	_lead_position = anchor
 	# Lead orb (index 0) draws on top of the stack.
 	if _orbs.size() > 0:
@@ -313,7 +314,12 @@ func _on_orb_press_moved(orb: Orb, at_position: Vector2) -> void:
 func _on_orb_press_ended(orb: Orb, at_position: Vector2) -> void:
 	if _dragging_orb_index == -1:
 		return
-	if _has_dragged:
+	if _has_dragged and Motion.reduced():
+		_edge = OrbPhysics.nearest_edge(at_position, get_viewport_rect().size)
+		_dock_release_along_edge = OrbPhysics.dock_release_coordinate(_edge, at_position)
+		_set_state(State.DOCKED)
+		_snap_dock_positions()
+	elif _has_dragged:
 		var now: float = Time.get_ticks_msec() / 1000.0
 		var dt: float = maxf(now - _drag_previous_time, 1.0 / 120.0)
 		var velocity: Vector2 = OrbPhysics.flick_velocity(_drag_previous_position, at_position, dt, MAX_FLICK_SPEED)
@@ -376,7 +382,7 @@ func _layout_row(animate: bool = false) -> void:
 	var targets: Array[Vector2] = []
 	for i in count:
 		targets.append(Vector2(start_x + ORB_SPACING_PX * float(i), row_y))
-	_move_orbs_to(targets, animate, OPEN_TWEEN_S, Tween.TRANS_BACK)
+	_move_orbs_to(targets, animate, Motion.duration(Motion.REVEAL), Motion.RELEASE)
 	_row_rect = Rect2(
 		Vector2(start_x - ORB_RADIUS, row_y - ORB_RADIUS),
 		Vector2(total_width + ORB_RADIUS * 2.0, ORB_RADIUS * 2.0)
@@ -392,12 +398,12 @@ func _move_orbs_to(targets: Array[Vector2], animate: bool, duration: float, tran
 		_transition_tween.kill()
 	for i in _orbs.size():
 		_trail_positions[i] = targets[i]
-	if not animate:
+	if not animate or Motion.reduced():
 		for i in _orbs.size():
 			_orbs[i].position = targets[i] - Vector2(ORB_RADIUS, ORB_RADIUS)
 		return
 	_transition_tween = create_tween().set_parallel(true)
-	_transition_tween.set_trans(trans).set_ease(Tween.EASE_OUT)
+	_transition_tween.set_trans(trans).set_ease(Motion.OUT)
 	for i in _orbs.size():
 		_transition_tween.tween_property(
 			_orbs[i], "position", targets[i] - Vector2(ORB_RADIUS, ORB_RADIUS), duration
@@ -427,12 +433,17 @@ func _show_flyout(orb_id: String) -> void:
 	# Fade the flyout in with a small rise while the row settles. The hit
 	# rect above already describes the final position, so input stays
 	# correct during the fade.
+	if _flyout_reveal:
+		_flyout_reveal.kill()
+	if Motion.reduced():
+		_flyout_host.modulate.a = 1.0
+		return
 	_flyout_host.modulate.a = 0.0
 	_flyout_host.position.y = flyout_top + FLYOUT_RISE_PX
-	var fade: Tween = create_tween().set_parallel(true)
-	fade.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	fade.tween_property(_flyout_host, "modulate:a", 1.0, FLYOUT_FADE_S)
-	fade.tween_property(_flyout_host, "position:y", flyout_top, FLYOUT_FADE_S)
+	_flyout_reveal = create_tween().set_parallel(true)
+	_flyout_reveal.set_trans(Motion.ARRIVE).set_ease(Motion.OUT)
+	_flyout_reveal.tween_property(_flyout_host, "modulate:a", 1.0, Motion.duration(Motion.REVEAL))
+	_flyout_reveal.tween_property(_flyout_host, "position:y", flyout_top, Motion.duration(Motion.REVEAL))
 
 
 func _set_state(new_state: State) -> void:

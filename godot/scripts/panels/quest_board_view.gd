@@ -267,7 +267,8 @@ func _reselect_floor(floor_name: String) -> void:
 		if String(meta) == floor_name:
 			_floor_option.select(i)
 			return
-	_floor_option.select(0)
+	if _floor_option.item_count > 0:
+		_floor_option.select(0)
 
 
 # ---------------------------------------------------------------------------
@@ -331,11 +332,13 @@ func _extract_response_id(response_body: String) -> String:
 
 func _show_status(text: String, color: Color) -> void:
 	_status_label.text = text
+	TowerIcons.mark(_status_label, "notice", color)
 	_status_label.add_theme_color_override("font_color", color)
 
 
 func _clear_status() -> void:
 	_status_label.text = ""
+	TowerIcons.mark(_status_label, "", Color.WHITE)
 	_status_label.add_theme_color_override("font_color", INK_COLOR)
 
 
@@ -420,7 +423,7 @@ func _add_task_row() -> void:
 	hbox.add_child(priority_option)
 
 	var remove_button: Button = Button.new()
-	remove_button.text = "✕"
+	remove_button.icon = TowerIcons.texture("close")
 	remove_button.tooltip_text = "Remove this task"
 	hbox.add_child(remove_button)
 
@@ -503,7 +506,7 @@ func _add_edge_row(edge: Dictionary) -> void:
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hbox.add_child(label)
 	var remove_button: Button = Button.new()
-	remove_button.text = "✕"
+	remove_button.icon = TowerIcons.texture("close")
 	remove_button.tooltip_text = "Remove this link"
 	hbox.add_child(remove_button)
 	remove_button.pressed.connect(func() -> void:

@@ -1,10 +1,13 @@
 extends Control
-## SpellScrollView — parchment-themed output detail view mounted into a
+
+## SpellScrollView â€” parchment-themed output detail view mounted into a
 ## PanelBase's ContentRoot when the panel is in "scroll" mode. Renders one
 ## agent's full output history and live stream as sepia ink on aged
 ## parchment, with a quill-writing reveal animation for new live output.
 
 class_name SpellScrollView
+
+const Motion = preload("res://scripts/autoload/ui_motion.gd")
 
 const CHARS_PER_SEC: float = 60.0
 const QUILL_BOB_SPEED: float = 9.0
@@ -15,17 +18,17 @@ const HISTORY_BACKFILL_LINES: int = 200
 ## snapshot mode. Matches TerminalView.SCREEN_POLL_SECONDS.
 const SCREEN_POLL_SECONDS: float = 0.7
 
-## LLM provider -> (glyph, ink color). Empty key is the fallback.
-const PROVIDER_GLYPHS: Dictionary = {
-	"claude": {"glyph": "✦", "color": Color(0.55, 0.32, 0.14, 1.0)},
-	"gemini": {"glyph": "♦", "color": Color(0.32, 0.42, 0.52, 1.0)},
-	"openai": {"glyph": "◆", "color": Color(0.4, 0.4, 0.4, 1.0)},
-	"ollama": {"glyph": "▲", "color": Color(0.3, 0.5, 0.3, 1.0)},
-	"deepseek": {"glyph": "◈", "color": Color(0.45, 0.25, 0.55, 1.0)},
-	"": {"glyph": "○", "color": Color(0.4, 0.35, 0.3, 1.0)},
+## Provider badge ink. Empty key is the fallback.
+const PROVIDER_INKS: Dictionary = {
+	"claude": {"color": Color(0.55, 0.32, 0.14, 1.0)},
+	"gemini": {"color": Color(0.32, 0.42, 0.52, 1.0)},
+	"openai": {"color": Color(0.4, 0.4, 0.4, 1.0)},
+	"ollama": {"color": Color(0.3, 0.5, 0.3, 1.0)},
+	"deepseek": {"color": Color(0.45, 0.25, 0.55, 1.0)},
+	"": {"color": Color(0.4, 0.35, 0.3, 1.0)},
 }
 
-## Send/Disenchant button chrome (#169 style pass) — dark-parchment fill with
+## Send/Disenchant button chrome (#169 style pass) â€” dark-parchment fill with
 ## a gold border, the same palette sigil_config_page.gd uses for its own
 ## panel/border (PANEL_BG_COLOR/PANEL_BORDER_COLOR). Duplicated locally
 ## rather than shared, matching this codebase's convention of each view
@@ -33,7 +36,7 @@ const PROVIDER_GLYPHS: Dictionary = {
 ## quest_board_view.gd's _style_line_edit/_style_text_edit). Disenchant is a
 ## real mode switch (scroll -> raw terminal), not a delete, but it reads to
 ## the keeper as the "leave" action next to Send's "act" action, so it gets
-## a distinct warm ember accent instead of gold — the two must never be
+## a distinct warm ember accent instead of gold â€” the two must never be
 ## visually interchangeable at a glance.
 const ACTION_BUTTON_BG_COLOR: Color = Color(0.075, 0.082, 0.125, 0.985)
 const ACTION_BUTTON_HOVER_COLOR: Color = Color(0.118, 0.129, 0.188, 1.0)
@@ -54,7 +57,7 @@ const DISENCHANT_BUTTON_PRESSED_COLOR: Color = Color(0.32, 0.13, 0.09, 1.0)
 @onready var _provider_badge: Label = $Header/ProviderBadge
 @onready var _state_label: Label = $Header/StateLabel
 @onready var _history: RichTextLabel = $History
-@onready var _quill: Label = $QuillGlyph
+@onready var _quill: TextureRect = $QuillGlyph
 @onready var _disenchant_button: Button = $Header/DisenchantButton
 @onready var _input_line: LineEdit = $Footer/Input
 @onready var _send_button: Button = $Footer/Send
@@ -239,7 +242,7 @@ func _configure_parchment_material() -> void:
 		material.set_shader_parameter("fibre_noise", noise_texture)
 
 
-## T18 (#129) — parchment edge flutter. Amplitude arrives in pixels from
+## T18 (#129) â€” parchment edge flutter. Amplitude arrives in pixels from
 ## tower.json (panel_flutter_amplitude_px) via PanelBase.get_effect_settings()
 ## and is converted to the shader's UV units against the parchment's current
 ## pixel height. Must be re-applied on resize, because the px->UV conversion
@@ -257,7 +260,7 @@ func _apply_flutter_uniforms() -> void:
 	var period_sec: float = PanelFloatMath.DEFAULT_BOB_PERIOD_SEC
 	if _panel != null:
 		var settings: Dictionary = _panel.get_effect_settings()
-		enabled = bool(settings["enabled"])
+		enabled = bool(settings["enabled"]) and not Motion.reduced()
 		amplitude_px = float(settings["flutter_amplitude_px"])
 		period_sec = float(settings["bob_period_sec"])
 	var uv_amplitude: float = PanelFloatMath.flutter_uv_amplitude(amplitude_px, _parchment.size.y)
@@ -283,13 +286,13 @@ func _restyle_close_button() -> void:
 	var button: Button = _panel.get_close_button()
 	if button == null:
 		return
-	button.text = "🕯"
+	button.icon = TowerIcons.texture("candle")
 	button.tooltip_text = "Seal the scroll"
-	button.add_theme_color_override("font_color", Color(0.55, 0.12, 0.1, 1.0))
+	button.add_theme_color_override("icon_normal_color", Color(0.55, 0.12, 0.1, 1.0))
 
 
 ## The spell scroll is a dedicated panel type, not a generic mode among
-## others — toggling the shared T8 title bar's Mode button away from
+## others â€” toggling the shared T8 title bar's Mode button away from
 ## "scroll" here would persist a non-scroll mode_preferences entry for this
 ## agent (PanelManager._wire_panel's mode_changed handler) and silently
 ## replace the scroll with the generic placeholder on the next click,
@@ -304,7 +307,7 @@ func _disable_mode_toggle() -> void:
 	button.disabled = true
 
 
-## Disenchant is the scroll's dedicated toggle into "terminal" mode — routed
+## Disenchant is the scroll's dedicated toggle into "terminal" mode â€” routed
 ## through the same PanelBase.set_mode() -> mode_changed plumbing the T8
 ## generic Mode button used, so PanelManager._wire_panel's mode_changed
 ## handler (mount + persist mode_preferences) applies unchanged.
@@ -325,7 +328,7 @@ func _on_disenchant_pressed() -> void:
 # ---------------------------------------------------------------------------
 
 ## Styles the Footer/Send and Header/DisenchantButton nodes from
-## spell_scroll_view.tscn — see the ACTION_BUTTON_*/SEND_BUTTON_*/
+## spell_scroll_view.tscn â€” see the ACTION_BUTTON_*/SEND_BUTTON_*/
 ## DISENCHANT_BUTTON_* consts' doc-comment for the palette and why Disenchant
 ## carries a distinct accent from Send.
 func _style_scroll_buttons() -> void:
@@ -365,7 +368,8 @@ func _apply_agent(agent_data: BridgeData.AgentData) -> void:
 		_agent_id = ""
 		_name_label.text = "Unknown Agent"
 		_state_label.text = ""
-		_provider_badge.text = ""
+		TowerIcons.mark(_state_label, "", Color.WHITE)
+		TowerIcons.mark(_provider_badge, "", Color.WHITE)
 		if _panel != null:
 			_panel.set_panel_title("Spell Scroll")
 		return
@@ -375,11 +379,12 @@ func _apply_agent(agent_data: BridgeData.AgentData) -> void:
 	var shown_name: String = agent_data.display_name()
 	_name_label.text = shown_name
 	_state_label.text = agent_data.state.capitalize()
-	var provider_info: Dictionary = PROVIDER_GLYPHS.get(agent_data.provider, PROVIDER_GLYPHS[""])
-	_provider_badge.text = provider_info["glyph"]
+	TowerIcons.mark(_state_label, agent_data.state, _state_label.get_theme_color("font_color"))
+	var provider_info: Dictionary = PROVIDER_INKS.get(agent_data.provider, PROVIDER_INKS[""])
+	TowerIcons.mark(_provider_badge, agent_data.provider if not agent_data.provider.is_empty() else "unknown", provider_info["color"])
 	_provider_badge.add_theme_color_override("font_color", provider_info["color"])
 	if _panel != null:
-		_panel.set_panel_title("%s — Spell Scroll" % shown_name)
+		_panel.set_panel_title("%s â€” Spell Scroll" % shown_name)
 
 
 func _connect_bridge_signals() -> void:
@@ -426,7 +431,7 @@ func _on_history_backfill(agent_id: String, chunks: Array) -> void:
 		return
 	if not _backfill_pending:
 		# Already superseded by a later swap_agent()/_request_backfill() call
-		# for this same agent id (e.g. rapid re-open) — drop it rather than
+		# for this same agent id (e.g. rapid re-open) â€” drop it rather than
 		# risk appending stale history after newer content.
 		return
 	_backfill_pending = false
@@ -437,11 +442,11 @@ func _on_history_backfill(agent_id: String, chunks: Array) -> void:
 			continue
 		_history.append_text(AnsiSepiaParser.to_bbcode(chunk.payload) + "\n")
 		appended += 1
-	# Backfilled history appears instantly — only new live output is quill-written.
+	# Backfilled history appears instantly â€” only new live output is quill-written.
 	# Cap the instant reveal at the backfill's own end so it can never race
 	# ahead of and short-circuit a live chunk appended below it.
 	_history.visible_characters = _history.get_total_character_count()
-	# Flush any live output that arrived while the backfill was in flight —
+	# Flush any live output that arrived while the backfill was in flight â€”
 	# appended now (after, i.e. below, the backfilled history) and left
 	# unrevealed so _process() quill-writes it normally.
 	var pending: Array = _pending_live_chunks
@@ -468,7 +473,7 @@ func _on_live_output(chunk: BridgeData.AgentOutputChunk) -> void:
 		_history.clear()
 		_history.visible_characters = 0
 	_history.append_text(AnsiSepiaParser.to_bbcode(chunk.payload) + "\n")
-	# visible_characters is left behind on purpose — _process() advances it.
+	# visible_characters is left behind on purpose â€” _process() advances it.
 
 
 # ---------------------------------------------------------------------------
@@ -527,6 +532,7 @@ func _on_state_changed(agent_id: String, _old_state: String, new_state: String, 
 	if agent_id != _agent_id:
 		return
 	_state_label.text = new_state.capitalize()
+	TowerIcons.mark(_state_label, new_state, _state_label.get_theme_color("font_color"))
 
 
 func _on_panel_animation_hook(_panel_ref: PanelBase, hook_name: StringName) -> void:
@@ -544,5 +550,5 @@ func _play_unroll_flourish() -> void:
 	modulate.a = 0.0
 	scale = Vector2(1.0, 0.85)
 	var tween: Tween = create_tween().set_parallel(true)
-	tween.tween_property(self, "modulate:a", 1.0, 0.22).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-	tween.tween_property(self, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.tween_property(self, "modulate:a", 1.0, Motion.duration(Motion.REVEAL)).set_trans(Motion.ARRIVE).set_ease(Motion.OUT)
+	tween.tween_property(self, "scale", Vector2.ONE, Motion.duration(Motion.REVEAL)).set_trans(Motion.RELEASE).set_ease(Motion.OUT)

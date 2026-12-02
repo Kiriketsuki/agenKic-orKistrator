@@ -1,4 +1,6 @@
 extends Node2D
+
+const Motion = preload("res://scripts/autoload/ui_motion.gd")
 ## FloorScene — a single floor in the tower. Manages edge rotation,
 ## AgentCharacter spawning, the ephemeral lifecycle state machine, and
 ## (T15/#124) composite-load-driven polygon morphing.
@@ -80,11 +82,6 @@ const MAX_DESKS_PER_FLOOR: int = 4
 
 enum FloorState { ACTIVE, LINGERING, DISSOLVING }
 
-## Breathe/glow morph duration (acceptance criterion #124.2: "~0.5s").
-const MORPH_SEC: float = 0.5
-## Phase 6 section 1 — one prism turn takes the demo's 0.55 s. The contents
-## carousel runs on the same clock, so the wall and the desks arrive together.
-const PRISM_TURN_SEC: float = 0.55
 ## Ghost agents on the two neighbour faces carry the demo's 0.45 opacity.
 const GHOST_ALPHA: float = 0.45
 
@@ -271,15 +268,15 @@ func rotate_to_edge(new_edge: int, direction: int) -> Tween:
 	_agent_slots_node.modulate.a = 1.0
 	var edge_w: float = _face_width()
 	var tw: Tween = create_tween().set_parallel(true) \
-		.set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
-	tw.tween_property(_agent_slots_node, "position:x", -direction * edge_w, 0.275)
-	tw.tween_property(_agent_slots_node, "modulate:a", 0.0, 0.2)
+		.set_trans(Motion.ARRIVE).set_ease(Motion.OUT)
+	tw.tween_property(_agent_slots_node, "position:x", -direction * edge_w, Motion.duration(Motion.TRAVEL * 0.5))
+	tw.tween_property(_agent_slots_node, "modulate:a", 0.0, Motion.duration(Motion.TRAVEL * 0.5))
 	# Optional C. Scale only, no skew and no rotation, so the carousel reads as
 	# depth instead of a bounce.
-	tw.tween_property(_agent_slots_node, "scale:x", 0.9, 0.275)
-	# The prism turns by one face across the whole 0.55 s. That sells the room
+	tw.tween_property(_agent_slots_node, "scale:x", 0.9, Motion.duration(Motion.TRAVEL * 0.5))
+	# The prism turns by one face across both carousel phases. That sells the room
 	# rotation even when both edges hold no agents. It runs on its own tween for
-	# two reasons. A 0.55 s tweener inside the first parallel step would delay
+	# two reasons. A full-turn tweener inside the first parallel step would delay
 	# chain() to t=0.55 and stall the carousel. A rebuild of the dressing layer
 	# also frees nodes mid-turn, and Godot aborts a tween whose target it cannot
 	# find, which would strand the contents layer hidden.
@@ -300,9 +297,9 @@ func rotate_to_edge(new_edge: int, direction: int) -> Tween:
 		set_active_edge(new_edge)
 		_agent_slots_node.position.x = direction * edge_w
 	)
-	tw.chain().tween_property(_agent_slots_node, "position:x", 0.0, 0.275)
-	tw.parallel().tween_property(_agent_slots_node, "modulate:a", 1.0, 0.25)
-	tw.parallel().tween_property(_agent_slots_node, "scale:x", 1.0, 0.275)
+	tw.chain().tween_property(_agent_slots_node, "position:x", 0.0, Motion.duration(Motion.TRAVEL * 0.5))
+	tw.parallel().tween_property(_agent_slots_node, "modulate:a", 1.0, Motion.duration(Motion.TRAVEL * 0.5))
+	tw.parallel().tween_property(_agent_slots_node, "scale:x", 1.0, Motion.duration(Motion.TRAVEL * 0.5))
 	return tw
 
 
@@ -312,8 +309,8 @@ func _start_prism_turn(target_rot: float) -> void:
 	if _prism_tween != null and _prism_tween.is_valid():
 		_prism_tween.kill()
 	_prism_tween = create_tween() \
-		.set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
-	_prism_tween.tween_method(_apply_prism_rot, _prism_rot, target_rot, PRISM_TURN_SEC)
+		.set_trans(Motion.ARRIVE).set_ease(Motion.OUT)
+	_prism_tween.tween_method(_apply_prism_rot, _prism_rot, target_rot, Motion.duration(Motion.TRAVEL))
 
 
 func _apply_prism_rot(value: float) -> void:
@@ -439,7 +436,7 @@ func _rehome_for_sides(new_sides: int) -> void:
 	_apply_prism_rot(float(_active_edge) * _prism_step())
 	# Structural change (edge membership / active edge) — rebuild desks now,
 	# at the OLD effective width; _apply_morph_t reflows their x-positions
-	# smoothly as the width breathes toward new_width over MORPH_SEC.
+	# smoothly as the width breathes toward new_width during the morph.
 	_rebuild_interior()
 
 
@@ -462,8 +459,8 @@ func _start_morph(new_width: float) -> void:
 	_morph_new_glow = _composite_load
 
 	_morph_tween = create_tween()
-	_morph_tween.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-	_morph_tween.tween_method(_apply_morph_t, 0.0, 1.0, MORPH_SEC)
+	_morph_tween.set_trans(Motion.ARRIVE).set_ease(Motion.OUT)
+	_morph_tween.tween_method(_apply_morph_t, 0.0, 1.0, Motion.duration(Motion.TRAVEL))
 	_morph_tween.finished.connect(_on_morph_finished)
 
 

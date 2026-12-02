@@ -1,4 +1,5 @@
 extends Control
+
 ## PanelBase — reusable floating/docked panel chrome with drag, resize, and state transitions.
 ##
 ## T18 (#129) panel floaty animations:
@@ -34,6 +35,8 @@ extends Control
 
 class_name PanelBase
 
+const Motion = preload("res://scripts/autoload/ui_motion.gd")
+
 signal close_requested(panel: PanelBase)
 signal focus_requested(panel: PanelBase)
 signal drag_started(panel: PanelBase)
@@ -66,7 +69,6 @@ enum ResizeEdge {
 	BOTTOM_RIGHT,
 }
 
-const MATERIALIZE_DURATION: float = 0.22
 const HANDLE_THICKNESS: float = 24.0
 const TITLE_BAR_HEIGHT: float = 72.0
 const DEFAULT_BORDER_SHIMMER_COLOR: Color = Color(0.62, 0.72, 0.95, 1.0)
@@ -247,22 +249,29 @@ func remember_restore_rect() -> void:
 func play_materialize_animation() -> void:
 	if _materialize_tween:
 		_materialize_tween.kill()
+	if Motion.reduced():
+		scale = Vector2.ONE
+		modulate.a = 1.0
+		on_animation_hook(&"materialize")
+		return
 	scale = Vector2(0.94, 0.94)
 	modulate.a = 0.0
 	_particles.position = size * 0.5
 	_particles.restart()
-	_particles.emitting = true
+	_particles.emitting = not Motion.reduced()
 	on_animation_hook(&"materialize")
 	_materialize_tween = create_tween().set_parallel(true)
-	_materialize_tween.tween_property(self, "modulate:a", 1.0, MATERIALIZE_DURATION).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-	_materialize_tween.tween_property(self, "scale", Vector2.ONE, MATERIALIZE_DURATION).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_materialize_tween.tween_property(self, "modulate:a", 1.0, Motion.duration(Motion.REVEAL)).set_trans(Motion.ARRIVE).set_ease(Motion.OUT)
+	_materialize_tween.tween_property(self, "scale", Vector2.ONE, Motion.duration(Motion.REVEAL)).set_trans(Motion.RELEASE).set_ease(Motion.OUT)
 
 
 func play_undock_animation() -> void:
 	on_animation_hook(&"undock")
+	if Motion.reduced():
+		return
 	var tween: Tween = create_tween().set_parallel(true)
-	tween.tween_property(self, "scale", Vector2(1.03, 1.03), 0.1).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-	tween.tween_property(self, "scale", Vector2.ONE, 0.14).set_delay(0.1).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.tween_property(self, "scale", Vector2(1.03, 1.03), Motion.duration(Motion.FEEDBACK)).set_trans(Motion.ARRIVE).set_ease(Motion.OUT)
+	tween.tween_property(self, "scale", Vector2.ONE, Motion.duration(Motion.FEEDBACK)).set_delay(Motion.duration(Motion.FEEDBACK)).set_trans(Motion.RELEASE).set_ease(Motion.OUT)
 
 
 func _configure_handles() -> void:
@@ -461,7 +470,7 @@ func get_effect_settings() -> Dictionary:
 ## immediately without the view needing to know about effects. The quest
 ## board ("quest") is a themed panel and KEEPS its effects.
 func effects_active() -> bool:
-	return _effects_enabled and mode != "terminal"
+	return not Motion.reduced() and _effects_enabled and mode != "terminal"
 
 
 func _refresh_effect_processing() -> void:

@@ -1,6 +1,8 @@
 class_name FloatingRune
 extends Node2D
 
+const Motion = preload("res://scripts/autoload/ui_motion.gd")
+
 const PROVIDER_COLORS: Dictionary = {
 	"claude":   {"base": Color("#D4AF37"), "keyword": Color("#FFD75E")},
 	"gemini":   {"base": Color("#5A9BD5"), "keyword": Color("#8DC4FF")},
@@ -129,11 +131,9 @@ func _process(delta: float) -> void:
 
 	_elapsed += delta
 
-	# Rise upward
-	position.y -= _RISE_SPEED * delta
-
-	# Horizontal sine drift
-	position.x = _origin_x + sin(_elapsed * TAU + _phase_offset) * _DRIFT_AMPLITUDE
+	if not Motion.reduced():
+		position.y -= _RISE_SPEED * delta
+		position.x = _origin_x + sin(_elapsed * TAU + _phase_offset) * _DRIFT_AMPLITUDE
 
 	# Opacity fade
 	var alpha: float = 1.0 - (_elapsed / _LIFETIME)
@@ -150,5 +150,5 @@ func _process(delta: float) -> void:
 func accelerate_fade() -> void:
 	_accelerating = true
 	var tween: Tween = create_tween()
-	tween.tween_property(self, "modulate:a", 0.0, 0.3)
+	tween.tween_property(self, "modulate:a", 0.0, Motion.duration(Motion.REVEAL))
 	tween.tween_callback(queue_free)

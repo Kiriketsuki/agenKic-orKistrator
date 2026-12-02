@@ -1,5 +1,7 @@
 class_name TitleScreen
 extends Control
+
+const Motion = preload("res://scripts/autoload/ui_motion.gd")
 ## TitleScreen — boot front door for OrKi (F1).
 ##
 ## Splits into a left wordmark half and a right menu half. The menu supports
@@ -14,7 +16,6 @@ const TitleFocusMath: Script = preload("res://scripts/ui/title_focus_math.gd")
 
 const MAIN_SCENE_PATH: String = "res://scenes/main.tscn"
 const VERSION_ENV_VAR: String = "ORKI_VERSION"
-const FADE_DURATION: float = 0.6
 const RUNE_POLL_INTERVAL: float = 0.5
 ## Blurred tower backdrop (T-item-1). Bakes for this many frames — long
 ## enough for the tower's floors, camera, and idle sprites to settle into a
@@ -35,7 +36,7 @@ const COLOR_DIM_GRAY: Color = Color(0.4, 0.4, 0.42, 1.0)
 ]
 @onready var _fade_rect: ColorRect = %FadeRect
 @onready var _version_label: Label = %VersionLabel
-@onready var _rune_icon: ColorRect = %RuneIcon
+@onready var _rune_icon: TextureRect = %RuneIcon
 @onready var _rune_label: Label = %RuneLabel
 @onready var _grimoire_panel: Control = %GrimoirePanel
 @onready var _grimoire_back_button: Button = %GrimoireBackButton
@@ -62,6 +63,11 @@ func _ready() -> void:
 
 	_grimoire_back_button.pressed.connect(_close_grimoire)
 
+	%EnterButton.icon = TowerIcons.texture("seal")
+	%EnterButton.add_theme_constant_override("icon_max_width", 32)
+	%GrimoireButton.icon = TowerIcons.texture("grimoire")
+	%GrimoireButton.add_theme_constant_override("icon_max_width", 32)
+	%DepartButton.icon = TowerIcons.texture("quit")
 	_version_label.text = _read_version_label()
 	_fade_rect.color = Color(0, 0, 0, 0)
 	_fade_rect.visible = false
@@ -151,7 +157,7 @@ func _activate_enter() -> void:
 	_transitioning = true
 	_fade_rect.visible = true
 	var tween: Tween = create_tween()
-	tween.tween_property(_fade_rect, "color:a", 1.0, FADE_DURATION)
+	tween.tween_property(_fade_rect, "color:a", 1.0, Motion.duration(Motion.TRAVEL))
 	tween.finished.connect(_on_fade_complete)
 
 
@@ -186,7 +192,8 @@ func _close_grimoire() -> void:
 
 func _update_rune(state_name: String) -> void:
 	var connected: bool = state_name == "connected"
-	_rune_icon.color = COLOR_TEAL if connected else COLOR_DIM_GRAY
+	_rune_icon.texture = TowerIcons.texture("reporting" if connected else "unknown")
+	_rune_icon.self_modulate = COLOR_TEAL if connected else COLOR_DIM_GRAY
 	_rune_label.text = "orchestrator: connected" if connected else "orchestrator: offline"
 	_rune_label.modulate = COLOR_TEAL if connected else COLOR_DIM_GRAY
 

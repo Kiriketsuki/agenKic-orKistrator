@@ -1,5 +1,7 @@
 class_name PowerFlyout
 extends Control
+
+const Motion = preload("res://scripts/autoload/ui_motion.gd")
 ## PowerFlyout — Power Controls (F4) flyout for the "power" orb. Registers
 ## itself under OrbFlock the same way GrimoireFlyout registers under
 ## "grimoire" (see orb_flock.gd's register_flyout / main.tscn).
@@ -44,21 +46,25 @@ func _ready() -> void:
 
 	var banish_button := Button.new()
 	banish_button.text = "BANISH ALL AGENTS"
+	banish_button.icon = TowerIcons.texture("banish")
 	banish_button.pressed.connect(_on_banish_all_pressed)
 	box.add_child(banish_button)
 
 	var restart_button := Button.new()
 	restart_button.text = "RESTART ORCHESTRATOR"
+	restart_button.icon = TowerIcons.texture("restart")
 	restart_button.pressed.connect(_on_restart_pressed)
 	box.add_child(restart_button)
 
 	var settings_button := Button.new()
 	settings_button.text = "SETTINGS"
+	settings_button.icon = TowerIcons.texture("settings")
 	settings_button.pressed.connect(_on_settings_pressed)
 	box.add_child(settings_button)
 
 	var quit_button := Button.new()
 	quit_button.text = "QUIT TO TITLE"
+	quit_button.icon = TowerIcons.texture("quit")
 	quit_button.pressed.connect(_on_quit_pressed)
 	box.add_child(quit_button)
 
@@ -177,6 +183,7 @@ func _toast_message(text: String, color: Color) -> void:
 	if _toast == null:
 		return
 	_toast.text = text
+	TowerIcons.mark(_toast, "notice", color)
 	_toast.add_theme_color_override("font_color", color)
 	_toast.modulate.a = 1.0
 	_toast.visible = true
@@ -184,8 +191,8 @@ func _toast_message(text: String, color: Color) -> void:
 	if _toast_tween != null and _toast_tween.is_valid():
 		_toast_tween.kill()
 	_toast_tween = create_tween()
-	_toast_tween.tween_interval(1.2)
-	_toast_tween.tween_property(_toast, "modulate:a", 0.0, 0.4)
+	_toast_tween.tween_interval(Motion.NOTICE_HOLD)
+	_toast_tween.tween_property(_toast, "modulate:a", 0.0, Motion.duration(Motion.REVEAL))
 	_toast_tween.tween_callback(func() -> void:
 		if is_instance_valid(_toast):
 			_toast.visible = false

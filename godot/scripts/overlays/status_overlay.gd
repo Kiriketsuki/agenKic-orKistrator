@@ -1,32 +1,32 @@
 extends PanelContainer
-## StatusOverlay — the "enchanted nameplate" tooltip view. Purely presentational:
+## StatusOverlay â€” the "enchanted nameplate" tooltip view. Purely presentational:
 ## fills its labels from agent data and applies a procedural glow border themed
 ## in the agent's provider color. Owned/positioned by StatusOverlayManager.
 
 class_name StatusOverlay
 
-## LLM provider -> (glyph, ink color). Copied verbatim from SpellScrollView so
+## Provider badge ink. Copied verbatim from SpellScrollView so
 ## the nameplate's provider theming matches the spell scroll and terminal views.
-const PROVIDER_GLYPHS: Dictionary = {
-	"claude": {"glyph": "✦", "color": Color(0.55, 0.32, 0.14, 1.0)},
-	"gemini": {"glyph": "♦", "color": Color(0.32, 0.42, 0.52, 1.0)},
-	"openai": {"glyph": "◆", "color": Color(0.4, 0.4, 0.4, 1.0)},
-	"ollama": {"glyph": "▲", "color": Color(0.3, 0.5, 0.3, 1.0)},
-	"deepseek": {"glyph": "◈", "color": Color(0.45, 0.25, 0.55, 1.0)},
-	"": {"glyph": "○", "color": Color(0.4, 0.35, 0.3, 1.0)},
+const PROVIDER_INKS: Dictionary = {
+	"claude": {"color": Color(0.55, 0.32, 0.14, 1.0)},
+	"gemini": {"color": Color(0.32, 0.42, 0.52, 1.0)},
+	"openai": {"color": Color(0.4, 0.4, 0.4, 1.0)},
+	"ollama": {"color": Color(0.3, 0.5, 0.3, 1.0)},
+	"deepseek": {"color": Color(0.45, 0.25, 0.55, 1.0)},
+	"": {"color": Color(0.4, 0.35, 0.3, 1.0)},
 }
 
 ## Character class -> themed power tier. No real tier field exists on
-## BridgeData.AgentData — this is flavor text derived from class, not a
+## BridgeData.AgentData â€” this is flavor text derived from class, not a
 ## gateway-reported value. See T11 spec risk notes.
 const TIER_BY_CLASS: Dictionary = {
-	"archmage":   "S — Archmage",
-	"enchanter":  "A — Enchanter",
-	"wardkeeper": "A — Wardkeeper",
-	"alchemist":  "B — Alchemist",
-	"librarian":  "B — Librarian",
-	"scribe":     "C — Scribe",
-	"apprentice": "D — Apprentice",
+	"archmage":   "S â€” Archmage",
+	"enchanter":  "A â€” Enchanter",
+	"wardkeeper": "A â€” Wardkeeper",
+	"alchemist":  "B â€” Alchemist",
+	"librarian":  "B â€” Librarian",
+	"scribe":     "C â€” Scribe",
+	"apprentice": "D â€” Apprentice",
 }
 
 @onready var _name_label: Label = $Margin/VBox/NameLabel
@@ -41,7 +41,7 @@ const TIER_BY_CLASS: Dictionary = {
 ## Fills every label from the given agent snapshot and re-applies the glow
 ## border themed in the provider color. `task_id` is passed separately from
 ## `agent_data.current_task_id` because BridgeManager does not update that
-## field on agent.state_changed — callers pass the freshest known task id.
+## field on agent.state_changed â€” callers pass the freshest known task id.
 func populate(agent_id: String, agent_data: BridgeData.AgentData, task_id: String) -> void:
 	# Prefer the fantasy name the orchestrator assigned at spawn time. An
 	# agent that never went through the spawn endpoint has none, so
@@ -61,19 +61,22 @@ func populate(agent_id: String, agent_data: BridgeData.AgentData, task_id: Strin
 	_class_label.text = character_class.capitalize()
 	_class_label.add_theme_color_override("font_color", AgentCharacter.CLASS_COLORS[class_enum])
 
-	var provider_info: Dictionary = PROVIDER_GLYPHS.get(provider, PROVIDER_GLYPHS[""])
+	var provider_info: Dictionary = PROVIDER_INKS.get(provider, PROVIDER_INKS[""])
 	var provider_display: String = provider if not provider.is_empty() else "unknown"
-	_provider_label.text = "%s %s" % [provider_info["glyph"], provider_display.capitalize()]
+	_provider_label.text = provider_display.capitalize()
+	TowerIcons.mark(_provider_label, provider_display, provider_info["color"])
 	_provider_label.add_theme_color_override("font_color", provider_info["color"])
 
-	_tier_label.text = TIER_BY_CLASS.get(character_class, "D — Apprentice")
+	_tier_label.text = TIER_BY_CLASS.get(character_class, "D â€” Apprentice")
 	_state_label.text = state.capitalize()
-	_task_label.text = task_id if not task_id.is_empty() else "—"
+	TowerIcons.mark(_state_label, state, _state_label.get_theme_color("font_color"))
+	TowerIcons.mark(_task_label, "empty" if task_id.is_empty() else "quest", _task_label.get_theme_color("font_color"))
+	_task_label.text = task_id if not task_id.is_empty() else "â€”"
 
 	_apply_glow_border(provider_info["color"])
 
 
-## Formats seconds as "Hh Mm" / "Mm Ss" / "Ss" — the coarsest two units.
+## Formats seconds as "Hh Mm" / "Mm Ss" / "Ss" â€” the coarsest two units.
 func set_uptime_seconds(total_seconds: int) -> void:
 	var s: int = maxi(total_seconds, 0)
 	var hours: int = s / 3600

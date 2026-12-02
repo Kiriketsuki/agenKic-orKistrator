@@ -1,8 +1,11 @@
 extends Node2D
+
 ## AgentCharacter — visual representation of an orchestrator agent on a tower floor.
 ## Phase 1 uses placeholder colored rectangles; T22 will replace these with real sprites.
 
 class_name AgentCharacter
+
+const Motion = preload("res://scripts/autoload/ui_motion.gd")
 
 signal character_clicked(agent_id: String)
 signal character_right_clicked(agent_id: String)
@@ -153,7 +156,6 @@ const PARTICLE_SPACE_SCALE: float = 0.4
 ## instantly. On first entering the tree, the character now fades in
 ## (modulate alpha 0 -> 1) with a small scale settle and a brief upward
 ## drift, so a new desk arrival reads as an event instead of a frame-1 pop.
-const SPAWN_FADE_SEC: float = 0.65
 const SPAWN_SCALE_START: float = 0.82
 const SPAWN_DRIFT_PX: float = 6.0
 
@@ -238,6 +240,8 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	if Motion.reduced():
+		return
 	if _anim_state == AnimState.WORKING:
 		_pulse_time += delta * 4.0
 		var pulse: float = 0.92 + sin(_pulse_time) * 0.08
@@ -270,10 +274,10 @@ func _play_spawn_animation() -> void:
 	scale = Vector2(SPAWN_SCALE_START, SPAWN_SCALE_START)
 	_body.position.y = -SPAWN_DRIFT_PX
 	_spawn_tween = create_tween().set_parallel(true) \
-		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-	_spawn_tween.tween_property(self, "modulate:a", 1.0, SPAWN_FADE_SEC)
-	_spawn_tween.tween_property(self, "scale", Vector2.ONE, SPAWN_FADE_SEC)
-	_spawn_tween.tween_property(_body, "position:y", 0.0, SPAWN_FADE_SEC)
+		.set_trans(Motion.ARRIVE).set_ease(Motion.OUT)
+	_spawn_tween.tween_property(self, "modulate:a", 1.0, Motion.duration(Motion.TRAVEL))
+	_spawn_tween.tween_property(self, "scale", Vector2.ONE, Motion.duration(Motion.TRAVEL))
+	_spawn_tween.tween_property(_body, "position:y", 0.0, Motion.duration(Motion.TRAVEL))
 
 
 # ---------------------------------------------------------------------------
@@ -370,7 +374,7 @@ func play_exit_animation() -> void:
 	var floor_root: Node = get_parent().get_parent()
 	reparent(floor_root)
 	var tween: Tween = create_tween()
-	tween.tween_property(self, "modulate:a", 0.0, 0.4)
+	tween.tween_property(self, "modulate:a", 0.0, Motion.duration(Motion.REVEAL))
 	tween.tween_callback(queue_free)
 
 
@@ -523,7 +527,7 @@ func _apply_particles() -> void:
 	var style: String = ProviderPalette.get_particle_style(_provider)
 	var accent: Color = ProviderPalette.get_accent_color(_provider)
 
-	var emitting: bool = params["emitting"]
+	var emitting: bool = params["emitting"] and not Motion.reduced()
 	_effect_particles.emitting = emitting
 	if emitting:
 		# ParticleMath.params_for() gates `emitting` on amount > 0 (budget-cap
@@ -554,7 +558,7 @@ func _apply_particles() -> void:
 			float(params["plume_velocity"]) * PARTICLE_SPACE_SCALE
 		)
 
-	var ambient_enabled: bool = params["ambient_enabled"]
+	var ambient_enabled: bool = params["ambient_enabled"] and not Motion.reduced()
 	_ambient_particles.emitting = ambient_enabled
 	if ambient_enabled:
 		# Same budget-aware gating as $EffectParticles above — ambient_amount
