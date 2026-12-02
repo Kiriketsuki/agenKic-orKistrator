@@ -35,9 +35,9 @@ enum State { DOCKED, DRAGGING, FLYING, OPEN }
 static var suspend_hotkeys: bool = false
 
 const ORB_DEFS: Array[Dictionary] = [
-	{"id": "grimoire", "glyph": "✦", "color": Color("#c9a227"), "tooltip": "Grimoire, summoning and sigils."},
-	{"id": "panels", "glyph": "◈", "color": Color("#6fb8a8"), "tooltip": "Panels, scrolls, quests, layouts."},
-	{"id": "power", "glyph": "⚡", "color": Color("#a4443a"), "tooltip": "Power, restart, banish, settings."},
+	{"id": "grimoire", "color": Color("#c9a227"), "tooltip": "Grimoire, summoning and sigils."},
+	{"id": "panels", "color": Color("#6fb8a8"), "tooltip": "Panels, scrolls, quests, layouts."},
+	{"id": "power", "color": Color("#a4443a"), "tooltip": "Power, restart, banish, settings."},
 ]
 
 # Doubled from the pre-2x base resolution (960x540 design reference) to
@@ -122,7 +122,6 @@ func _ready() -> void:
 		var orb: Orb = Orb.new()
 		orb.name = "Orb_" + String(def["id"])
 		orb.orb_id = String(def["id"])
-		orb.glyph = String(def["glyph"])
 		orb.accent_color = def["color"]
 		orb.orb_radius = ORB_RADIUS
 		orb.tooltip_text = String(def["tooltip"])

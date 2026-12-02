@@ -1,5 +1,11 @@
-[gd_resource type="Theme" load_steps=8 format=3]
+[gd_resource type="Theme" load_steps=14 format=3]
 
+[ext_resource type="Texture2D" path="res://assets/ui/icons/checked.png" id="icon_checked"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/unchecked.png" id="icon_unchecked"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/stepper.png" id="icon_stepper"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/down.png" id="icon_down"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/forward.png" id="icon_forward"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/close.png" id="icon_close"]
 [sub_resource type="FontVariation" id="FontVariation_caps"]
 spacing_glyph = 3
 
@@ -96,7 +102,7 @@ corner_radius_bottom_left = 3
 corner_radius_bottom_right = 3
 
 [resource]
-; orki_theme.tres — F5 Panels Orb and Restyle: the bordered-glow button
+; orki_theme.tres â€” F5 Panels Orb and Restyle: the bordered-glow button
 ; language shared by every legacy UI surface (quest board, dialogs, scroll
 ; chrome, and any remaining flat button). Dark fill, 1px accent border, a
 ; glow on hover and focus (StyleBoxFlat shadow), and letter-spaced caps via
@@ -123,3 +129,9 @@ PopupPanel/styles/panel = SubResource("StyleBoxFlat_panel")
 LineEdit/styles/normal = SubResource("StyleBoxFlat_btn_normal")
 LineEdit/styles/focus = SubResource("StyleBoxFlat_btn_focus")
 ItemList/styles/panel = SubResource("StyleBoxFlat_panel")
+CheckBox/icons/checked = ExtResource("icon_checked")
+CheckBox/icons/unchecked = ExtResource("icon_unchecked")
+SpinBox/icons/updown = ExtResource("icon_stepper")
+OptionButton/icons/arrow = ExtResource("icon_down")
+PopupMenu/icons/submenu = ExtResource("icon_forward")
+LineEdit/icons/clear = ExtResource("icon_close")

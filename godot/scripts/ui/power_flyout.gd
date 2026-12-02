@@ -44,21 +44,25 @@ func _ready() -> void:
 
 	var banish_button := Button.new()
 	banish_button.text = "BANISH ALL AGENTS"
+	banish_button.icon = TowerIcons.texture("banish")
 	banish_button.pressed.connect(_on_banish_all_pressed)
 	box.add_child(banish_button)
 
 	var restart_button := Button.new()
 	restart_button.text = "RESTART ORCHESTRATOR"
+	restart_button.icon = TowerIcons.texture("restart")
 	restart_button.pressed.connect(_on_restart_pressed)
 	box.add_child(restart_button)
 
 	var settings_button := Button.new()
 	settings_button.text = "SETTINGS"
+	settings_button.icon = TowerIcons.texture("settings")
 	settings_button.pressed.connect(_on_settings_pressed)
 	box.add_child(settings_button)
 
 	var quit_button := Button.new()
 	quit_button.text = "QUIT TO TITLE"
+	quit_button.icon = TowerIcons.texture("quit")
 	quit_button.pressed.connect(_on_quit_pressed)
 	box.add_child(quit_button)
 
@@ -177,6 +181,7 @@ func _toast_message(text: String, color: Color) -> void:
 	if _toast == null:
 		return
 	_toast.text = text
+	TowerIcons.mark(_toast, "notice", color)
 	_toast.add_theme_color_override("font_color", color)
 	_toast.modulate.a = 1.0
 	_toast.visible = true

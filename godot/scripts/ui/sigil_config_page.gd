@@ -138,6 +138,7 @@ func _ready() -> void:
 
 	var close_button := Button.new()
 	close_button.text = "BACK"
+	close_button.icon = TowerIcons.texture("back")
 	close_button.add_theme_font_size_override("font_size", ROW_FONT_SIZE)
 	close_button.pressed.connect(func() -> void: closed.emit())
 	content.add_child(close_button)
@@ -181,6 +182,7 @@ func _build_workdir_row() -> HBoxContainer:
 
 	var browse := Button.new()
 	browse.text = "BROWSE..."
+	browse.icon = TowerIcons.texture("folder")
 	browse.add_theme_font_size_override("font_size", ROW_FONT_SIZE)
 	browse.pressed.connect(_open_folder_dialog)
 	row.add_child(browse)
@@ -458,14 +460,16 @@ func _add_row_cells(provider: Dictionary, index: int, all_kinds: Array) -> void:
 	_rows_grid.add_child(name_label)
 
 	var up_button := Button.new()
-	up_button.text = "^"
+	up_button.tooltip_text = "Move provider up"
+	up_button.icon = TowerIcons.texture("up")
 	up_button.add_theme_font_size_override("font_size", ROW_FONT_SIZE)
 	up_button.disabled = index == 0
 	up_button.pressed.connect(func() -> void: _move_order(kind, -1, all_kinds))
 	_rows_grid.add_child(up_button)
 
 	var down_button := Button.new()
-	down_button.text = "v"
+	down_button.tooltip_text = "Move provider down"
+	down_button.icon = TowerIcons.texture("down")
 	down_button.add_theme_font_size_override("font_size", ROW_FONT_SIZE)
 	down_button.disabled = index == _providers.size() - 1
 	down_button.pressed.connect(func() -> void: _move_order(kind, 1, all_kinds))
