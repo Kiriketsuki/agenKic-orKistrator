@@ -26,16 +26,16 @@ class_name TerminalView
 ## Seconds between visible-pane snapshot polls while the chat body is mounted.
 const SCREEN_POLL_SECONDS: float = 0.7
 
-## Mirrors SpellScrollView.PROVIDER_GLYPHS — kept as a separate copy (not a
+## Mirrors SpellScrollView.PROVIDER_INKS — kept as a separate copy (not a
 ## shared const) because the two views are visually independent and each
 ## may evolve its own badge treatment.
-const PROVIDER_GLYPHS: Dictionary = {
-	"claude": {"glyph": "✦", "color": Color(0.85, 0.65, 0.35, 1.0)},
-	"gemini": {"glyph": "♦", "color": Color(0.5, 0.7, 0.9, 1.0)},
-	"openai": {"glyph": "◆", "color": Color(0.8, 0.8, 0.8, 1.0)},
-	"ollama": {"glyph": "▲", "color": Color(0.55, 0.85, 0.55, 1.0)},
-	"deepseek": {"glyph": "◈", "color": Color(0.8, 0.55, 0.9, 1.0)},
-	"": {"glyph": "○", "color": Color(0.7, 0.7, 0.7, 1.0)},
+const PROVIDER_INKS: Dictionary = {
+	"claude": {"color": Color(0.85, 0.65, 0.35, 1.0)},
+	"gemini": {"color": Color(0.5, 0.7, 0.9, 1.0)},
+	"openai": {"color": Color(0.8, 0.8, 0.8, 1.0)},
+	"ollama": {"color": Color(0.55, 0.85, 0.55, 1.0)},
+	"deepseek": {"color": Color(0.8, 0.55, 0.9, 1.0)},
+	"": {"color": Color(0.7, 0.7, 0.7, 1.0)},
 }
 
 ## Send button chrome (#169 style pass) — dark-parchment fill with a gold
@@ -127,7 +127,8 @@ func _apply_agent(agent_data: BridgeData.AgentData) -> void:
 		_agent_id = ""
 		_name_label.text = "Unknown Agent"
 		_state_label.text = ""
-		_provider_badge.text = ""
+		TowerIcons.mark(_state_label, "", Color.WHITE)
+		TowerIcons.mark(_provider_badge, "", Color.WHITE)
 		if _panel != null:
 			_panel.set_panel_title("Raw Terminal")
 		return
@@ -137,8 +138,9 @@ func _apply_agent(agent_data: BridgeData.AgentData) -> void:
 	var shown_name: String = agent_data.display_name()
 	_name_label.text = shown_name
 	_state_label.text = agent_data.state.capitalize()
-	var provider_info: Dictionary = PROVIDER_GLYPHS.get(agent_data.provider, PROVIDER_GLYPHS[""])
-	_provider_badge.text = provider_info["glyph"]
+	TowerIcons.mark(_state_label, agent_data.state, _state_label.get_theme_color("font_color"))
+	var provider_info: Dictionary = PROVIDER_INKS.get(agent_data.provider, PROVIDER_INKS[""])
+	TowerIcons.mark(_provider_badge, agent_data.provider if not agent_data.provider.is_empty() else "unknown", provider_info["color"])
 	_provider_badge.add_theme_color_override("font_color", provider_info["color"])
 	if _panel != null:
 		_panel.set_panel_title("%s — Raw Terminal" % shown_name)
@@ -343,6 +345,7 @@ func _mount_chat_body(banner: String = "") -> void:
 	var send_button: Button = Button.new()
 	send_button.name = "Send"
 	send_button.text = "Send"
+	send_button.icon = TowerIcons.texture("send")
 	send_button.pressed.connect(_on_send_pressed)
 	_style_action_button(send_button, SEND_BUTTON_BORDER_COLOR, ACTION_BUTTON_HOVER_COLOR, ACTION_BUTTON_PRESSED_COLOR)
 	footer.add_child(send_button)
@@ -453,6 +456,7 @@ func _on_state_changed(agent_id: String, _old_state: String, new_state: String, 
 	if agent_id != _agent_id:
 		return
 	_state_label.text = new_state.capitalize()
+	TowerIcons.mark(_state_label, new_state, _state_label.get_theme_color("font_color"))
 
 
 # ---------------------------------------------------------------------------

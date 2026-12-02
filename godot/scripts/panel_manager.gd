@@ -916,7 +916,7 @@ func _rebuild_panel_menu() -> void:
 	for agent_id: String in agent_ids:
 		# The list shows the human title. The raw id rides along as item
 		# metadata so selection still targets the exact agent.
-		var item_index: int = _panel_menu_list.add_item(_agent_title(agent_id, _agent_list[agent_id]))
+		var item_index: int = _panel_menu_list.add_item(_agent_title(agent_id, _agent_list[agent_id]), TowerIcons.texture(_agent_list[agent_id].provider))
 		_panel_menu_list.set_item_metadata(item_index, agent_id)
 
 

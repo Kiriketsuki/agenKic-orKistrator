@@ -35,7 +35,7 @@ const COLOR_DIM_GRAY: Color = Color(0.4, 0.4, 0.42, 1.0)
 ]
 @onready var _fade_rect: ColorRect = %FadeRect
 @onready var _version_label: Label = %VersionLabel
-@onready var _rune_icon: ColorRect = %RuneIcon
+@onready var _rune_icon: TextureRect = %RuneIcon
 @onready var _rune_label: Label = %RuneLabel
 @onready var _grimoire_panel: Control = %GrimoirePanel
 @onready var _grimoire_back_button: Button = %GrimoireBackButton
@@ -62,6 +62,11 @@ func _ready() -> void:
 
 	_grimoire_back_button.pressed.connect(_close_grimoire)
 
+	%EnterButton.icon = TowerIcons.texture("seal")
+	%EnterButton.add_theme_constant_override("icon_max_width", 32)
+	%GrimoireButton.icon = TowerIcons.texture("grimoire")
+	%GrimoireButton.add_theme_constant_override("icon_max_width", 32)
+	%DepartButton.icon = TowerIcons.texture("quit")
 	_version_label.text = _read_version_label()
 	_fade_rect.color = Color(0, 0, 0, 0)
 	_fade_rect.visible = false
@@ -186,7 +191,8 @@ func _close_grimoire() -> void:
 
 func _update_rune(state_name: String) -> void:
 	var connected: bool = state_name == "connected"
-	_rune_icon.color = COLOR_TEAL if connected else COLOR_DIM_GRAY
+	_rune_icon.texture = TowerIcons.texture("reporting" if connected else "unknown")
+	_rune_icon.self_modulate = COLOR_TEAL if connected else COLOR_DIM_GRAY
 	_rune_label.text = "orchestrator: connected" if connected else "orchestrator: offline"
 	_rune_label.modulate = COLOR_TEAL if connected else COLOR_DIM_GRAY
 

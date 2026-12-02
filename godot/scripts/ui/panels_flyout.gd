@@ -18,7 +18,6 @@ extends Control
 ## plan) rather than through PanelManager, so the row list stays live even
 ## while PanelManager is mid-restore.
 
-const CUSTOM_PRESET_LABEL_PREFIX: String = "★ "
 
 var _bridge: Node = null
 var _panel_manager: Node = null
@@ -51,11 +50,13 @@ func _ready() -> void:
 
 	var quest_board_button := Button.new()
 	quest_board_button.text = "QUEST BOARD"
+	quest_board_button.icon = TowerIcons.texture("quest")
 	quest_board_button.pressed.connect(_on_quest_board_pressed)
 	box.add_child(quest_board_button)
 
 	var minimap_button := Button.new()
 	minimap_button.text = "MINIMAP"
+	minimap_button.icon = TowerIcons.texture("map")
 	minimap_button.pressed.connect(_on_minimap_pressed)
 	box.add_child(minimap_button)
 
@@ -76,6 +77,7 @@ func _ready() -> void:
 	save_row.add_child(_preset_name_field)
 	var save_button := Button.new()
 	save_button.text = "SAVE LAYOUT"
+	save_button.icon = TowerIcons.texture("save")
 	save_button.pressed.connect(_on_save_layout_pressed)
 	save_row.add_child(save_button)
 
@@ -186,15 +188,14 @@ func _rebuild_preset_list() -> void:
 	var manager: Node = _get_panel_manager()
 	if manager != null and manager.has_method("custom_preset_names"):
 		for preset_name: String in manager.call("custom_preset_names"):
-			_preset_list.add_item(CUSTOM_PRESET_LABEL_PREFIX + preset_name)
+			_preset_list.add_item(preset_name, TowerIcons.texture("save"))
 
 
 func _on_preset_row_selected(index: int) -> void:
 	var manager: Node = _get_panel_manager()
 	if manager == null or not manager.has_method("apply_named_preset"):
 		return
-	var label: String = _preset_list.get_item_text(index)
-	var preset_name: String = label.trim_prefix(CUSTOM_PRESET_LABEL_PREFIX)
+	var preset_name := _preset_list.get_item_text(index)
 	manager.call("apply_named_preset", preset_name)
 
 

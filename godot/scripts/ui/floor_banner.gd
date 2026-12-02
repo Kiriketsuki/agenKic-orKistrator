@@ -141,7 +141,7 @@ func _focused_floor() -> Node:
 func banner_text(label: String, active_edge: int, sides: int) -> String:
 	var total: int = maxi(sides, 1)
 	var human_edge: int = posmod(active_edge, total) + 1
-	return "✧ %s · EDGE %d/%d ✧" % [label.to_upper(), human_edge, total]
+	return "%s · EDGE %d/%d" % [label.to_upper(), human_edge, total]
 
 
 func _refresh_text() -> void:
