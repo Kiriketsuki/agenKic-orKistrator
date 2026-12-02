@@ -1,5 +1,7 @@
 class_name TitleScreen
 extends Control
+
+const Motion = preload("res://scripts/autoload/ui_motion.gd")
 ## TitleScreen — boot front door for OrKi (F1).
 ##
 ## Splits into a left wordmark half and a right menu half. The menu supports
@@ -14,7 +16,6 @@ const TitleFocusMath: Script = preload("res://scripts/ui/title_focus_math.gd")
 
 const MAIN_SCENE_PATH: String = "res://scenes/main.tscn"
 const VERSION_ENV_VAR: String = "ORKI_VERSION"
-const FADE_DURATION: float = 0.6
 const RUNE_POLL_INTERVAL: float = 0.5
 ## Blurred tower backdrop (T-item-1). Bakes for this many frames — long
 ## enough for the tower's floors, camera, and idle sprites to settle into a
@@ -156,7 +157,7 @@ func _activate_enter() -> void:
 	_transitioning = true
 	_fade_rect.visible = true
 	var tween: Tween = create_tween()
-	tween.tween_property(_fade_rect, "color:a", 1.0, FADE_DURATION)
+	tween.tween_property(_fade_rect, "color:a", 1.0, Motion.duration(Motion.TRAVEL))
 	tween.finished.connect(_on_fade_complete)
 
 

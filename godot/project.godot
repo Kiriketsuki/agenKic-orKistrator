@@ -16,7 +16,13 @@ run/main_scene="res://scenes/title_screen.tscn"
 config/features=PackedStringArray("4.2", "GL Compatibility")
 config/icon="res://assets/ui/icon.svg"
 
+[accessibility]
+
+motion/reduced=false
+
 [autoload]
+
+UIMotion="*res://scripts/autoload/ui_motion.gd"
 
 BridgeManager="*res://scripts/autoload/bridge_manager.gd"
 

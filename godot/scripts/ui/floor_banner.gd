@@ -28,8 +28,6 @@ const PLATE_PADDING: float = 36.0
 ## other screen-space UI size when project.godot's design canvas doubled
 ## from 1920x1080 to 3840x2160.
 const PLATE_OFFSET_Y: float = -376.0
-## Fade applied when no floor is in focus yet.
-const FADE_DURATION: float = 0.2
 
 @export var tower_path: NodePath = NodePath("/root/Main/Tower")
 

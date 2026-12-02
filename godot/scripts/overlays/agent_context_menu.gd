@@ -1,4 +1,5 @@
 extends PopupMenu
+
 ## AgentContextMenu — the single reusable right-click context menu for agent
 ## characters (T14 / #119). Themed parchment/ink to match the rest of the
 ## Magic Tower UI (palette borrowed from spell_scroll_view.gd / quest_board_view.gd).
@@ -12,6 +13,8 @@ extends PopupMenu
 ## of touching a stale node.
 
 class_name AgentContextMenu
+
+const Motion = preload("res://scripts/autoload/ui_motion.gd")
 
 const ITEM_VIEW_DETAILS: int = 0
 const ITEM_OPEN_TERMINAL: int = 1
@@ -339,8 +342,8 @@ func _toast_message(text: String, color: Color) -> void:
 	if _toast_tween != null and _toast_tween.is_valid():
 		_toast_tween.kill()
 	_toast_tween = create_tween()
-	_toast_tween.tween_interval(1.2)
-	_toast_tween.tween_property(_toast, "modulate:a", 0.0, 0.4)
+	_toast_tween.tween_interval(Motion.NOTICE_HOLD)
+	_toast_tween.tween_property(_toast, "modulate:a", 0.0, Motion.duration(Motion.REVEAL))
 	_toast_tween.tween_callback(func() -> void:
 		if is_instance_valid(_toast):
 			_toast.visible = false

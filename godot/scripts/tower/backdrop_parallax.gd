@@ -71,6 +71,10 @@ func _process(delta: float) -> void:
 	if cam == null:
 		return
 	var cam_pos: Vector2 = cam.get_screen_center_position()
+	if preload("res://scripts/autoload/ui_motion.gd").reduced():
+		for entry: Dictionary in _layers:
+			entry["node"].position = cam_pos
+		return
 	_cloud_drift = fmod(_cloud_drift + CLOUD_DRIFT_PX_PER_SEC * delta, REPEAT_X)
 	for entry: Dictionary in _layers:
 		var node: Node2D = entry["node"]

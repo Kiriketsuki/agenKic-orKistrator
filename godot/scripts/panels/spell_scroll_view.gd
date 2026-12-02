@@ -1,10 +1,13 @@
 extends Control
+
 ## SpellScrollView â€” parchment-themed output detail view mounted into a
 ## PanelBase's ContentRoot when the panel is in "scroll" mode. Renders one
 ## agent's full output history and live stream as sepia ink on aged
 ## parchment, with a quill-writing reveal animation for new live output.
 
 class_name SpellScrollView
+
+const Motion = preload("res://scripts/autoload/ui_motion.gd")
 
 const CHARS_PER_SEC: float = 60.0
 const QUILL_BOB_SPEED: float = 9.0
@@ -257,7 +260,7 @@ func _apply_flutter_uniforms() -> void:
 	var period_sec: float = PanelFloatMath.DEFAULT_BOB_PERIOD_SEC
 	if _panel != null:
 		var settings: Dictionary = _panel.get_effect_settings()
-		enabled = bool(settings["enabled"])
+		enabled = bool(settings["enabled"]) and not Motion.reduced()
 		amplitude_px = float(settings["flutter_amplitude_px"])
 		period_sec = float(settings["bob_period_sec"])
 	var uv_amplitude: float = PanelFloatMath.flutter_uv_amplitude(amplitude_px, _parchment.size.y)
@@ -547,5 +550,5 @@ func _play_unroll_flourish() -> void:
 	modulate.a = 0.0
 	scale = Vector2(1.0, 0.85)
 	var tween: Tween = create_tween().set_parallel(true)
-	tween.tween_property(self, "modulate:a", 1.0, 0.22).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-	tween.tween_property(self, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.tween_property(self, "modulate:a", 1.0, Motion.duration(Motion.REVEAL)).set_trans(Motion.ARRIVE).set_ease(Motion.OUT)
+	tween.tween_property(self, "scale", Vector2.ONE, Motion.duration(Motion.REVEAL)).set_trans(Motion.RELEASE).set_ease(Motion.OUT)

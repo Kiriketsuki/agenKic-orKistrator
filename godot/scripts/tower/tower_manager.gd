@@ -1,4 +1,6 @@
 extends Node2D
+
+const Motion = preload("res://scripts/autoload/ui_motion.gd")
 ## TowerManager — fisheye layout engine, floor ordering, scroll/zoom, signal routing.
 
 signal agent_panel_requested(agent_id: String)
@@ -42,7 +44,6 @@ const BASE_TOWER_RADIUS: float = 40.0
 const FLOOR_SPACING: float = 56.0
 ## Demo refocus timing. Position, scale and alpha all move together over this
 ## duration with an expo ease out. No overshoot anywhere.
-const REFOCUS_DUR: float = 0.55
 
 @export var config_path: String = "res://config/tower.json"
 ## True when this TowerManager renders a display-only copy of the tower (the
@@ -296,8 +297,8 @@ func _apply_fisheye_layout() -> void:
 			target_scale = Vector2(ADJACENT_SCALE * 0.6, ADJACENT_SCALE * 0.6)
 			target_alpha = 0.4
 			show_interior = false
-		_fisheye_tween.tween_property(floor_node, "scale", target_scale, REFOCUS_DUR).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
-		_fisheye_tween.tween_property(floor_node, "modulate:a", target_alpha, REFOCUS_DUR).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+		_fisheye_tween.tween_property(floor_node, "scale", target_scale, Motion.duration(Motion.TRAVEL)).set_trans(Motion.ARRIVE).set_ease(Motion.OUT)
+		_fisheye_tween.tween_property(floor_node, "modulate:a", target_alpha, Motion.duration(Motion.TRAVEL)).set_trans(Motion.ARRIVE).set_ease(Motion.OUT)
 		floor_node.set_show_interior(show_interior)
 		# Dressing follows the same distance rule. At distance 2 or more the
 		# windows and torches drop below one screen pixel and read as noise.
@@ -330,7 +331,7 @@ func _do_scroll_tween() -> void:
 	_is_overscrolling = false
 	_scroll_tween = create_tween()
 	var target_y: float = _focused_index * -_floor_spacing
-	_scroll_tween.tween_property(_camera, "position:y", target_y, REFOCUS_DUR).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+	_scroll_tween.tween_property(_camera, "position:y", target_y, Motion.duration(Motion.TRAVEL)).set_trans(Motion.ARRIVE).set_ease(Motion.OUT)
 	_scroll_tween.tween_callback(_on_scroll_tween_finished)
 	_apply_fisheye_layout()
 	floor_focus_changed.emit(_focused_index)
@@ -351,8 +352,8 @@ func _elastic_overscroll(direction: int) -> void:
 	if _overscroll_tween:
 		_overscroll_tween.kill()
 	_overscroll_tween = create_tween()
-	_overscroll_tween.tween_property(_camera, "position:y", overshoot_y, 0.15).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	_overscroll_tween.tween_property(_camera, "position:y", original_y, 0.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_overscroll_tween.tween_property(_camera, "position:y", overshoot_y, Motion.duration(Motion.FEEDBACK)).set_trans(Motion.ARRIVE).set_ease(Motion.OUT)
+	_overscroll_tween.tween_property(_camera, "position:y", original_y, Motion.duration(Motion.REVEAL)).set_trans(Motion.ARRIVE).set_ease(Motion.OUT)
 	_overscroll_tween.tween_callback(func() -> void: _is_overscrolling = false)
 
 

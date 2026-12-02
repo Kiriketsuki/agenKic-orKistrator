@@ -267,7 +267,8 @@ func _reselect_floor(floor_name: String) -> void:
 		if String(meta) == floor_name:
 			_floor_option.select(i)
 			return
-	_floor_option.select(0)
+	if _floor_option.item_count > 0:
+		_floor_option.select(0)
 
 
 # ---------------------------------------------------------------------------

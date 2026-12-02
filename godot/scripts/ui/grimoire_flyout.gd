@@ -23,7 +23,7 @@ const DRAG_THRESHOLD_PX: float = 12.0
 const COLOR_ACCEPT: Color = Color(0.435, 0.722, 0.663, 0.35)
 const COLOR_REJECT: Color = Color(0.780, 0.267, 0.227, 0.35)
 const COLOR_NEW_FLOOR: Color = Color(0.788, 0.635, 0.153, 0.35)
-const REJECT_SHAKE_DUR: float = 0.3
+const Motion = preload("res://scripts/autoload/ui_motion.gd")
 const REJECT_SHAKE_PX: float = 12.0
 
 var _config: SigilConfig
@@ -248,7 +248,7 @@ func _stop_dragging() -> void:
 
 
 func _show_reject() -> void:
-	_reject_shake_t = REJECT_SHAKE_DUR
+	_reject_shake_t = Motion.TRAVEL
 	set_process(true)
 	queue_redraw()
 
@@ -268,7 +268,7 @@ func _draw() -> void:
 		# Sigil ghost following the cursor, drawn in this control's local space.
 		var local_pos: Vector2 = get_local_mouse_position()
 		var shake_offset: Vector2 = Vector2.ZERO
-		if _reject_shake_t >= 0.0:
+		if _reject_shake_t >= 0.0 and not Motion.reduced():
 			shake_offset.x = sin(_reject_shake_t * 60.0) * REJECT_SHAKE_PX
 		draw_circle(local_pos + shake_offset, 28.0, Color(1.0, 1.0, 1.0, 0.6))
 

@@ -1,7 +1,10 @@
 extends Control
+
 ## PanelManager — owns floating panels, dock zones, and master-width layout state.
 
 class_name PanelManager
+
+const Motion = preload("res://scripts/autoload/ui_motion.gd")
 
 signal master_region_changed(region: Rect2)
 
@@ -22,7 +25,6 @@ const DOCK_PREVIEW_WIDTH: float = 144.0
 ## doc-comment for why the cap itself decides which id scheme applies.
 const SCROLL_PANEL_ID: String = "spell-scroll"
 const SCROLL_WIDTH_RATIO: float = 0.4
-const SCROLL_SLIDE_DURATION: float = 0.28
 ## Per-panel position/size shift applied to the 2nd, 3rd, ... open scroll
 ## panel so simultaneously open panels cascade instead of stacking exactly on
 ## top of one another. Values mirror the scale of _default_floating_position's
@@ -557,8 +559,8 @@ func _apply_tree_layout(tree: DwindleTree, zone: Control) -> void:
 
 func _tween_panel_to_rect(panel: PanelBase, target_rect: Rect2, docked: bool) -> void:
 	var tween: Tween = create_tween().set_parallel(true)
-	tween.tween_property(panel, "position", target_rect.position, 0.2).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-	tween.tween_property(panel, "size", target_rect.size, 0.2).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tween.tween_property(panel, "position", target_rect.position, Motion.duration(Motion.REVEAL)).set_trans(Motion.ARRIVE).set_ease(Motion.OUT)
+	tween.tween_property(panel, "size", target_rect.size, Motion.duration(Motion.REVEAL)).set_trans(Motion.ARRIVE).set_ease(Motion.OUT)
 	if docked:
 		tween.finished.connect(func() -> void:
 			panel.set_docked(panel.dock_side)
@@ -604,9 +606,9 @@ func _enter_fullscreen(panel: PanelBase) -> void:
 	focus_panel(panel)
 	var viewport_rect: Rect2 = get_viewport_rect()
 	var tween: Tween = create_tween().set_parallel(true)
-	tween.tween_property(_dimmer, "color:a", 0.45, 0.16).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-	tween.tween_property(panel, "position", viewport_rect.position, 0.18).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-	tween.tween_property(panel, "size", viewport_rect.size, 0.18).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tween.tween_property(_dimmer, "color:a", 0.45, Motion.duration(Motion.REVEAL)).set_trans(Motion.ARRIVE).set_ease(Motion.OUT)
+	tween.tween_property(panel, "position", viewport_rect.position, Motion.duration(Motion.REVEAL)).set_trans(Motion.ARRIVE).set_ease(Motion.OUT)
+	tween.tween_property(panel, "size", viewport_rect.size, Motion.duration(Motion.REVEAL)).set_trans(Motion.ARRIVE).set_ease(Motion.OUT)
 
 
 func _restore_fullscreen(panel: PanelBase) -> void:
@@ -614,7 +616,7 @@ func _restore_fullscreen(panel: PanelBase) -> void:
 		return
 	_fullscreen_panel = null
 	var tween: Tween = create_tween()
-	tween.tween_property(_dimmer, "color:a", 0.0, 0.16).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tween.tween_property(_dimmer, "color:a", 0.0, Motion.duration(Motion.REVEAL)).set_trans(Motion.ARRIVE).set_ease(Motion.OUT)
 	tween.finished.connect(func() -> void:
 		_dimmer.visible = false
 	)
@@ -847,8 +849,8 @@ func _place_scroll_panel(panel: PanelBase) -> void:
 	panel.set_floating_at(target_rect)
 	panel.position = Vector2(viewport_size.x + 24.0, target_rect.position.y)
 	var tween: Tween = create_tween()
-	tween.tween_property(panel, "position:x", target_rect.position.x, SCROLL_SLIDE_DURATION) \
-		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tween.tween_property(panel, "position:x", target_rect.position.x, Motion.duration(Motion.REVEAL)) \
+		.set_trans(Motion.ARRIVE).set_ease(Motion.OUT)
 	# open_panel() already ran _save_layout() once, but that captured the
 	# panel's pre-placement default rect (before set_floating_at()/the slide
 	# above ran). Re-save once the slide-in tween settles at target_rect so

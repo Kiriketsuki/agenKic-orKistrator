@@ -13,7 +13,7 @@ signal press_ended(orb: Orb, at_position: Vector2)
 
 const GLOW_COLOR: Color = Color(1.0, 1.0, 1.0, 0.18)
 const RIM_COLOR: Color = Color(0.0, 0.0, 0.0, 0.35)
-const PRESSED_SCALE: float = 0.92
+const Motion = preload("res://scripts/autoload/ui_motion.gd")
 
 ## Orb identity. Set by OrbFlock before adding the node to the tree.
 @export var orb_id: String = ""
@@ -54,7 +54,7 @@ func _on_gui_input(event: InputEvent) -> void:
 func _draw() -> void:
 	var center: Vector2 = size * 0.5
 	var radius: float = minf(size.x, size.y) * 0.5
-	var draw_radius: float = radius * (PRESSED_SCALE if _pressed else 1.0)
+	var draw_radius: float = radius * (Motion.ORB_PRESSED_SCALE if _pressed and not Motion.reduced() else 1.0)
 	# Outer glow: a wider, faint ring behind the fill.
 	draw_circle(center, draw_radius + 12.0, GLOW_COLOR)
 	draw_circle(center, draw_radius, accent_color)
