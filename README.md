@@ -1,10 +1,10 @@
 # agenKic-orKistrator
 
-![Version](https://img.shields.io/badge/version-26.4.0.2-blue)
+![Version](https://img.shields.io/github/v/release/Kiriketsuki/agenKic-orKistrator?label=version)
 ![Go](https://img.shields.io/badge/go-1.26+-00ADD8?logo=go)
 ![Godot](https://img.shields.io/badge/godot-4.x-478CBF?logo=godotengine)
 ![Tests](https://img.shields.io/badge/tests-go%20%2B%20godot%20headless-brightgreen)
-![Build](https://img.shields.io/github/actions/workflow/status/Kiriketsuki/agenKic-orKistrator/version-bump.yml?label=ci)
+![Build](https://img.shields.io/github/actions/workflow/status/Kiriketsuki/agenKic-orKistrator/ci-go.yml?label=ci)
 ![License](https://img.shields.io/badge/license-MIT-green)
 ![Status](https://img.shields.io/badge/status-alpha%20%2F%20working%20vertical%20slice-yellow)
 
@@ -155,38 +155,36 @@ Godot tests are standalone headless GDScript files; no GUT or other test runner 
 godot --headless --path godot --script tests/<name>.gd
 ```
 
-CI (`.github/workflows/ci.yml`) runs on pushes to `main`, `epic/**`, `feature/**` and PRs to
+CI (`.github/workflows/ci-go.yml`) runs on pushes to `main`, `epic/**`, `feature/**` and PRs to
 `main`, `epic/**`: `make generate`, `go vet ./...`, `make test`, then `make test-integration`
 against a `redis:7-alpine` service.
 
 ## Versioning
 
-Format: `YY.Major.Minor.Patch[Suffix]` — e.g. `26.4.0.0` or `26.4.0.1a`.
+Format: `YY.Major.Minor.Patch[Suffix]`, for example `26.4.0.3`. A release tag carries a `v`
+prefix, for example `v26.4.0.3`.
 
-| Merged branch | Effect |
-|---|---|
-| `epic/*` | Major +1, Minor and Patch → 0 |
-| `feature/*` | Minor +1, Patch → 0 |
-| `task/*` or `bug/*` | Patch +1 |
-| `hotfix/*` | append/increment suffix letter (a, b … z, aa …) |
+No file holds the version. A person pushes the tag. The next tag comes from the Conventional
+Commit types of the squash commits since the last tag. Run this command to see it:
 
-Bumps fire only on merged PRs into `main` or `epic/**`. Year rollover is automatic: if the
-`YY` component no longer matches the current year, the version resets to `YY.0.0.0`.
+```bash
+npx --yes github:Kiriketsuki/kTemplate#v0.1.1 release --dry-run
+```
 
-Current version: `26.4.0.0`.
+The `release` workflow runs when a person pushes the tag. `run.sh` sets `ORKI_VERSION` from
+the latest tag, and the title screen shows it. Without a tag, the title screen shows `dev`.
 
 ## Contributing
 
 All work goes through issues. **Never push directly to `main`.**
 
-1. Create an issue and label it — `issue-branch-handler.yml` auto-creates the branch and a
-   draft PR. Label priority: `epic` > `feature` > `task` > `bug` > `hotfix`.
+1. Create an issue and label it. Then add the `start` label. `issue-branch-handler.yml` makes
+   the branch and a draft PR. Label priority: `epic` > `feature` > `task` > `bug` > `hotfix`.
 2. Branch names are generated as `<type>/<issue#>-kebab-title`; PR titles get the matching
    conventional-commit prefix (`epic:`, `feat:`, `chore:`, `fix:`, `hotfix:`).
 3. PRs are squash-merged into their parent branch.
 
-See [`.github/CI-CD-Guide.md`](.github/CI-CD-Guide.md) for the workflow details — note its
-versioning section is stale; the table above matches `version-bump.yml`.
+See [`.github/CI-CD-Guide.md`](.github/CI-CD-Guide.md) for the workflow details.
 
 ## godot-xterm (optional native PTY)
 

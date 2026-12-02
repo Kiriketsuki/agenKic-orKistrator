@@ -13,7 +13,7 @@ extends Control
 const TitleFocusMath: Script = preload("res://scripts/ui/title_focus_math.gd")
 
 const MAIN_SCENE_PATH: String = "res://scenes/main.tscn"
-const VERSION_FILE_PATH: String = "res://../VERSION"
+const VERSION_ENV_VAR: String = "ORKI_VERSION"
 const FADE_DURATION: float = 0.6
 const RUNE_POLL_INTERVAL: float = 0.5
 ## Blurred tower backdrop (T-item-1). Bakes for this many frames — long
@@ -191,15 +191,11 @@ func _update_rune(state_name: String) -> void:
 	_rune_label.modulate = COLOR_TEAL if connected else COLOR_DIM_GRAY
 
 
-## Reads the repo VERSION file for the boot-screen label. Falls back to
-## "dev" when the file cannot be read, which keeps the title screen usable
-## from a build layout where the VERSION file is not reachable.
+## Reads the release version for the boot-screen label from the ORKI_VERSION
+## environment variable. run.sh sets it from the latest release tag. Falls back
+## to "dev" when the variable is unset, such as in the Godot editor.
 func _read_version_label() -> String:
-	var file: FileAccess = FileAccess.open(VERSION_FILE_PATH, FileAccess.READ)
-	if file == null:
-		return "dev"
-	var version: String = file.get_as_text().strip_edges()
-	file.close()
+	var version: String = OS.get_environment(VERSION_ENV_VAR).strip_edges()
 	if version.is_empty():
 		return "dev"
-	return "v" + version
+	return "v" + version.trim_prefix("v")

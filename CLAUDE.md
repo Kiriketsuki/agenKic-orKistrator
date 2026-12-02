@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 **OrKi / agenKic-orKistrator** — a pixelated AI office orchestrator. Agents are summoned from a Godot 4 pixel-art UI and appear as characters on the floors of a fisheye-projected tower. Users watch agent activity live, submit tasks and small DAGs, and drive real CLI coding agents from a retro-aesthetic interface.
 
-This is a **working two-process desktop app**, not a research repo: a Go orchestrator (`cmd/orchestrator`) plus a Godot 4 client (`godot/`), launched together by `./run.sh`. Roughly 120 `.go` files (53 `_test.go`) and 82 `.gd` files. `VERSION` is `26.4.0.0`.
+This is a **working two-process desktop app**, not a research repo: a Go orchestrator (`cmd/orchestrator`) plus a Godot 4 client (`godot/`), launched together by `./run.sh`. Roughly 120 `.go` files (53 `_test.go`) and 82 `.gd` files. The version lives in the git tags, not in a file.
 
 ### What actually runs
 
@@ -168,7 +168,7 @@ Godot-side design docs: [godot/PORTING.md](godot/PORTING.md), [godot/PARITY.md](
 All work goes through issues. **Never push directly to `main`.**
 
 ### Starting work
-1. Create an issue with the appropriate label — the `issue-branch-handler` workflow auto-creates a branch and draft PR
+1. Create an issue with the appropriate label, then add the `start` label. The `issue-branch-handler` workflow makes a branch and draft PR
 2. Label hierarchy: `epic` → `feature` (sub-issue of epic) → `task` (sub-issue of feature/epic) → `bug` / `hotfix` (always from main)
 3. Sub-issues automatically branch from their parent's branch
 
@@ -182,11 +182,11 @@ hotfix/{n}-kebab-title
 ```
 
 ### Versioning — `YY.Major.Minor.Patch[Suffix]`
-- `epic/*` merged → main: **Major +1**, Minor → 0, Patch → 0
-- `feature/*` merged → epic or main: **Minor +1**, Patch → 0
-- `task/*` or `bug/*` merged → parent or main: **Patch +1**
-- `hotfix/*` merged → main: appends suffix letter (a, b … z, aa …)
-- Year rollover: run **Manual Version Bump** → `year-rollover` from Actions → `workflow_dispatch`
+No file holds the version. A person pushes the calver tag `v<version>`. Run
+`npx --yes github:Kiriketsuki/kTemplate#v0.1.1 release --dry-run` to see the next tag. It reads
+the Conventional Commit types of the squash commits since the last tag. The stray tag
+`v26.03.1.0` does not match the scheme, so the parser skips it. `run.sh` exports
+`ORKI_VERSION` from the latest tag for the Godot title screen, which shows `dev` without a tag.
 
 ### PR titles (auto-generated, conventional commits)
 | Label | PR Title Prefix |
@@ -199,27 +199,18 @@ hotfix/{n}-kebab-title
 
 All PRs are squash-merged.
 
-Version bumps fire only on **merged** PRs into `main` or `epic/**`. The version regex is
-`^([0-9]{2})\.([0-9]+)\.([0-9]+)\.([0-9]+)([a-zA-Z]*)$` (`version-bump.yml:69-80`,
-`version-validation.yml:32-36`). Year rollover is handled automatically inside
-`version-bump.yml:82-87` — the manual `year-rollover` dispatch is a fallback, not the
-normal path.
-
-> [.github/CI-CD-Guide.md](.github/CI-CD-Guide.md) and `README.md` both still describe a
-> stale `YY.MM.Major.Minor` scheme. **This file is authoritative** for versioning.
-> The README also carries a `go-1.23+` badge (`go.mod` declares `go 1.26.1`) and links the
-> four feature specs at repo root, where they no longer are.
+The kTemplate `ci` workflow checks the PR title form. `task:` is not a valid title type.
 
 ## CI/CD
 
 Workflows in `.github/workflows/`:
-- `ci.yml` — the real build/test gate
-- `issue-branch-handler.yml` — auto-creates branch + draft PR when an issue is labelled
-- `version-bump.yml` / `version-validation.yml` — automated versioning on merge
-- `release.yml` — release packaging
-- `manual-version-bump.yml` — manual bumps and year rollover via `workflow_dispatch`
+- `ci.yml` — kTemplate checks: PR title, branch name and `actionlint`
+- `ci-go.yml` — the real build/test gate, job `test`
+- `issue-branch-handler.yml` — makes the branch and a draft PR when an issue gets the `start` label
+- `release.yml` — makes a GitHub Release when a person pushes a calver tag
+- `ste-lint.yml` — lints the PR text and the changed Markdown with kilint
 
-`ci.yml` triggers on push to `main`, `epic/**`, `feature/**` and on PRs into `main`, `epic/**`.
+`ci-go.yml` triggers on push to `main`, `epic/**`, `feature/**` and on PRs into `main`, `epic/**`.
 It runs a `redis:7-alpine` service container, installs protoc plus the Go protoc plugins, then:
 
 ```
